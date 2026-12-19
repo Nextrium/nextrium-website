@@ -210,71 +210,71 @@ export async function deleteApplication(id: string): Promise<{ error?: string }>
   }
 }
 
-export async function screenCandidateAction(
+const APPLICATION_STATUSES = ['pending', 'reviewed', 'shortlisted', 'rejected', 'accepted'] as const
+type AppStatus = (typeof APPLICATION_STATUSES)[number]
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Updates an application status on the server and records the human reviewer stamp. */
+export async function updateApplicationStatus(
   applicationId: string,
-  forceRescan: boolean = false
-): Promise<{ error?: string; result?: any; screeningRecord?: AgentScreeningResult; statusUpdated?: string | null }> {
-  const denied = await roleDenial(STAFF_ROLES)
-  if (denied) return { error: denied }
+  status: string,
+): Promise<{ status?: AppStatus; reviewed?: ReviewedInfo; error?: string }> {
+  try {
+    const denied = await roleDenial(STAFF_ROLES)
+    if (denied) return { error: denied }
+    if (!UUID_PATTERN.test(applicationId)) return { error: 'Application not found.' }
+    if (!(APPLICATION_STATUSES as readonly string[]).includes(status)) {
+      return { error: 'Invalid application status.' }
+    }
 
-  const res = await fetchAgentsEngine('/api/v1/agents/hr/screen-consensus', {
-    method: 'POST',
-    body: JSON.stringify({
-      applicationId,
-      forceRescan,
-      updateStatus: true,
-      emailDispatch: false,
-    }),
-  })
+    const me = await getVerifiedIdentity()
+    if (!me) return { error: 'Not signed in.' }
 
-  if (!res.ok) {
-    return { error: res.error }
-  }
+    const serviceClient = createServiceClient()
+    const now = new Date().toISOString()
 
-  const data = res.data
+    // Stamp first reviewer only once so concurrent clicks do not overwrite it.
+    const { error: firstError } = await (serviceClient.from('applications') as any)
+      .update({ first_reviewed_by: me.userId, first_reviewed_by_email: me.email, first_reviewed_at: now })
+      .eq('id', applicationId)
+      .is('first_reviewed_by', null)
+    if (firstError) throw new Error(firstError.message)
 
-  // Query the stored record for the client
-  const supabase = createServiceClient()
-  const { data: screeningRecord } = await supabase
-    .from('agent_screening_results')
-    .select('*')
-    .eq('application_id', applicationId)
-    .order('screened_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
+    const { data: updated, error } = await (serviceClient.from('applications') as any)
+      .update({
+        status,
+        updated_at: now,
+        last_reviewed_by: me.userId,
+        last_reviewed_by_email: me.email,
+        last_reviewed_at: now,
+      })
+      .eq('id', applicationId)
+      .select('status, first_reviewed_by_email, first_reviewed_at, last_reviewed_by_email, last_reviewed_at')
+      .single()
 
-  const consensus = data.consensus || data
-  const fallbackRecord: AgentScreeningResult = {
-    id: (screeningRecord as any)?.id || crypto.randomUUID(),
-    application_id: applicationId,
-    input_hash: (screeningRecord as any)?.input_hash || data.inputHash || '',
-    composite_score: (screeningRecord as any)?.composite_score ?? consensus.compositeMatchScore ?? 0,
-    consensus_tier: (screeningRecord as any)?.consensus_tier ?? consensus.consensusTier ?? 'Tier 3',
-    recommendation: (screeningRecord as any)?.recommendation ?? consensus.finalRecommendation ?? 'Manual Review',
-    evaluation_track: (screeningRecord as any)?.evaluation_track ?? consensus.evaluationTrack ?? '',
-    full_result: (screeningRecord as any)?.full_result ?? { consensus },
-    screened_at: (screeningRecord as any)?.screened_at ?? new Date().toISOString(),
-    email_sent: (screeningRecord as any)?.email_sent ?? false,
-    webhook_sent: (screeningRecord as any)?.webhook_sent ?? false,
-    last_emailed_recommendation: (screeningRecord as any)?.last_emailed_recommendation ?? null,
-    last_emailed_at: (screeningRecord as any)?.last_emailed_at ?? null,
-  }
+    if (error || !updated) throw new Error(error?.message ?? 'Application not found.')
 
-  revalidatePath('/applications')
-  logActivity({
-    action: forceRescan ? 'application_rescanned' : 'application_screened',
-    targetType: 'application',
-    targetId: applicationId,
-    details: {
-      compositeScore: consensus.compositeMatchScore,
-      recommendation: consensus.finalRecommendation,
-      statusUpdated: data.statusUpdated,
-    },
-  }).catch(() => {})
-  return {
-    result: consensus,
-    screeningRecord: (screeningRecord as unknown as AgentScreeningResult) || fallbackRecord,
-    statusUpdated: data.statusUpdated ?? null,
+    logActivity({
+      action: 'application_status_updated',
+      targetType: 'application',
+      targetId: applicationId,
+      details: { newStatus: status },
+      actorId: me.userId,
+      actorEmail: me.email ?? undefined,
+    }).catch(() => {})
+
+    return {
+      status: updated.status as AppStatus,
+      reviewed: {
+        firstReviewedByEmail: updated.first_reviewed_by_email,
+        firstReviewedAt: updated.first_reviewed_at,
+        lastReviewedByEmail: updated.last_reviewed_by_email,
+        lastReviewedAt: updated.last_reviewed_at,
+      },
+    }
+  } catch (err) {
+    console.error('[updateApplicationStatus] Error:', err)
+    return { error: err instanceof Error ? err.message : 'Failed to update application status.' }
   }
 }
 

@@ -1,4 +1,6 @@
+import { notFound } from 'next/navigation'
 import { createServiceClient } from '@nextrium/supabase/server'
+import { requireStaff } from '@/lib/contributions/auth'
 import Header from '@/components/dashboard/Header'
 import EmailComposeClient from './EmailComposeClient'
 import type { Application, TeamMember } from '@nextrium/supabase/database'
@@ -71,6 +73,7 @@ async function getTeamMembers(): Promise<TeamMember[]> {
 }
 
 export default async function EmailPage() {
+  if ('error' in (await requireStaff())) notFound()
   const [senders, applicants, teamMembers, screeningSendInfo] = await Promise.all([
     getSenders(),
     getApplicants(),

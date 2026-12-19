@@ -1,4 +1,6 @@
+import { notFound } from 'next/navigation'
 import { createServiceClient } from '@nextrium/supabase/server'
+import { requireStaff } from '@/lib/contributions/auth'
 import Header from '@/components/dashboard/Header'
 import ApplicationsClient from './ApplicationsClient'
 import type { Application, AgentScreeningResult, ScreeningReport } from '@nextrium/supabase/database'
@@ -99,6 +101,7 @@ async function getRebuttalStatuses(): Promise<Record<string, { reportId: string;
 }
 
 export default async function ApplicationsPage() {
+  if ('error' in (await requireStaff())) notFound()
   const [applications, senders, screeningResults, rebuttalStatuses] = await Promise.all([
     getApplications(),
     getSenders(),

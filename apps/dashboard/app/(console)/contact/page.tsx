@@ -1,4 +1,6 @@
+import { notFound } from 'next/navigation'
 import { createServiceClient } from '@nextrium/supabase/server'
+import { requireStaff } from '@/lib/contributions/auth'
 import Header from '@/components/dashboard/Header'
 import ContactClient from './ContactClient'
 import type { ContactSubmission } from '@nextrium/supabase/database'
@@ -15,6 +17,7 @@ async function getSubmissions(): Promise<ContactSubmission[]> {
 }
 
 export default async function ContactPage() {
+  if ('error' in (await requireStaff())) notFound()
   const submissions = await getSubmissions()
   return (
     <>
