@@ -98,9 +98,9 @@ export default function ContactClient({ initialSubject }: { initialSubject?: str
           gap: 80px; align-items: end;
         }
         .contact-headline {
-          font-family: var(--font-exo2); font-weight: 900;
-          font-size: clamp(48px, 8vw, 88px);
-          line-height: 0.95; letter-spacing: -2.5px;
+          font-family: var(--font-exo2); font-weight: var(--type-hero-weight);
+          font-size: var(--type-hero-size);
+          line-height: var(--type-hero-leading); letter-spacing: var(--type-hero-tracking);
           color: var(--white); margin-bottom: 0;
           animation: fadeUp 0.7s ease both; animation-delay: 0.1s;
         }
@@ -109,8 +109,8 @@ export default function ContactClient({ initialSubject }: { initialSubject?: str
           animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px;
         }
         .contact-hero-desc {
-          font-weight: 300; font-size: clamp(15px, 1.6vw, 18px);
-          color: var(--grey-mid); line-height: 1.75; margin-bottom: 32px;
+          font-weight: var(--type-sub-weight); font-size: var(--type-sub-size);
+          color: var(--grey-mid); line-height: var(--type-sub-leading); margin-bottom: 32px;
         }
         .contact-info-list { display: flex; flex-direction: column; gap: 0; }
         .contact-info-row {

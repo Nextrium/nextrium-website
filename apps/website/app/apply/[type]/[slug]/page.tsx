@@ -48,8 +48,8 @@ export default async function OpportunityDetailPage({ params }: Props) {
         .od-back:hover { color: var(--orange); }
         .od-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
         .od-badge { display: inline-block; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; color: var(--orange); border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent); margin-bottom: 20px; }
-        .od-title { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(36px, 6vw, 72px); line-height: 0.97; letter-spacing: -2px; color: var(--white); }
-        .od-sum { font-family: var(--font-dm); font-weight: 300; font-size: clamp(15px, 1.6vw, 18px); color: var(--grey-mid); line-height: 1.75; margin-top: 20px; }
+        .od-title { font-family: var(--font-exo2); font-weight: var(--type-detail-weight); font-size: var(--type-detail-size); line-height: var(--type-detail-leading); letter-spacing: var(--type-detail-tracking); color: var(--white); }
+        .od-sum { font-family: var(--font-dm); font-weight: var(--type-sub-weight); font-size: var(--type-sub-size); color: var(--grey-mid); line-height: var(--type-sub-leading); margin-top: 20px; }
         .od-meta { display: flex; flex-direction: column; padding-bottom: 8px; }
         .od-meta-row { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: var(--font-dm); font-size: 14px; color: var(--off-white); }
         .od-meta-row:first-child { border-top: 1px solid rgba(255,255,255,0.06); }

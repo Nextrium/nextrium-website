@@ -106,15 +106,15 @@ export default function ServicesPage() {
           display: grid; grid-template-columns: 1fr 1fr;
           gap: 80px; align-items: end;
         }
-        .services-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(36px, 5vw, 72px); line-height: 1.0; letter-spacing: -2px; color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .services-headline { font-family: var(--font-exo2); font-weight: var(--type-hero-weight); font-size: var(--type-hero-size); line-height: var(--type-hero-leading); letter-spacing: var(--type-hero-tracking); color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
         .services-headline em { font-style: normal; color: var(--orange); }
         .services-hero-right {
           animation: fadeUp 0.7s ease both; animation-delay: 0.25s;
           padding-bottom: 8px;
         }
         .services-hero-desc {
-          font-weight: 300; font-size: clamp(15px, 1.6vw, 18px);
-          color: var(--grey-mid); line-height: 1.75; margin-bottom: 32px;
+          font-weight: var(--type-sub-weight); font-size: var(--type-sub-size);
+          color: var(--grey-mid); line-height: var(--type-sub-leading); margin-bottom: 32px;
         }
         .services-list-section { background: var(--off-white); padding: var(--section-py) 0; }
         .services-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 0; }

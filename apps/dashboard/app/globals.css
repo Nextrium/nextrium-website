@@ -150,14 +150,14 @@ ul, ol {
 
 /* Table headers */
 .dash-table th {
-  font-size: 11px !important;
+  font-size: var(--type-dash-label-size) !important;
   color: #B0BEC5 !important;
   letter-spacing: 0.12em;
 }
 
 /* Table cell text */
 .dash-table td {
-  font-size: 14px !important;
+  font-size: var(--type-dash-body-size) !important;
   color: #E8EDF2 !important;
 }
 
@@ -171,14 +171,14 @@ ul, ol {
 .apps-count-label,
 .contact-panel-title,
 .apps-panel-title {
-  font-size: 11px !important;
+  font-size: var(--type-dash-label-size) !important;
   color: #B0BEC5 !important;
   letter-spacing: 0.12em;
 }
 
 /* Sidebar nav items */
 .sidebar-item {
-  font-size: 14px !important;
+  font-size: var(--type-dash-body-size) !important;
   color: var(--grey-mid);
 }
 
@@ -190,18 +190,19 @@ ul, ol {
 
 /* Header title */
 .dash-header-title {
-  font-size: 20px !important;
+  font-size: var(--type-dash-title-size) !important;
+  font-weight: var(--type-dash-title-weight) !important;
 }
 
 /* Header description */
 .dash-header-desc {
-  font-size: 13px !important;
+  font-size: var(--type-dash-desc-size) !important;
   color: var(--grey-mid) !important;
 }
 
 /* Badge text */
 .dash-badge {
-  font-size: 10px !important;
+  font-size: var(--type-dash-badge-size) !important;
   letter-spacing: 0.08em;
 }
 
@@ -211,14 +212,14 @@ ul, ol {
 .dash-new-btn,
 .dash-panel-link,
 .dash-quick-btn {
-  font-size: 11px !important;
+  font-size: var(--type-dash-label-size) !important;
 }
 
 /* Input and select text */
 .editor-input,
 .editor-select,
 .editor-textarea {
-  font-size: 14px !important;
+  font-size: var(--type-dash-body-size) !important;
 }
 
 /* Row meta text */

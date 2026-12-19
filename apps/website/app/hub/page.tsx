@@ -84,10 +84,10 @@ export default async function HubPage() {
         .hub-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 55% 50% at 88% 12%, rgba(219,103,39,0.10) 0%, transparent 58%), radial-gradient(ellipse 40% 55% at 6% 88%, rgba(212,168,67,0.07) 0%, transparent 52%); }
         .hub-hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 72px 72px; }
         .hub-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
-        .hub-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(36px, 5vw, 72px); line-height: 1.0; letter-spacing: -2px; color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .hub-headline { font-family: var(--font-exo2); font-weight: var(--type-hero-weight); font-size: var(--type-hero-size); line-height: var(--type-hero-leading); letter-spacing: var(--type-hero-tracking); color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
         .hub-headline em { font-style: normal; color: var(--orange); }
         .hub-hero-right { animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px; }
-        .hub-hero-desc { font-weight: 300; font-size: clamp(15px, 1.6vw, 18px); color: var(--grey-mid); line-height: 1.75; margin-bottom: 40px; }
+        .hub-hero-desc { font-weight: var(--type-sub-weight); font-size: var(--type-sub-size); color: var(--grey-mid); line-height: var(--type-sub-leading); margin-bottom: 40px; }
         .hub-stats-row { display: flex; gap: 48px; flex-wrap: wrap; }
         .hub-stat { animation: countUp 0.7s ease both; }
         .hub-stat:nth-child(1) { animation-delay: 0.1s; }

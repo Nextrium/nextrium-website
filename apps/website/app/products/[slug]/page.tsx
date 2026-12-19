@@ -73,9 +73,9 @@ export default async function ProductPage({ params }: Props) {
         .status-live { background: rgba(34,193,122,0.1); color: var(--success); border: 1px solid rgba(34,193,122,0.2); }
         .status-beta { background: rgba(10,139,139,0.1); color: var(--teal); border: 1px solid rgba(10,139,139,0.2); }
         .status-sunset { background: rgba(232,69,69,0.1); color: var(--error); border: 1px solid rgba(232,69,69,0.2); }
-        .product-title { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(40px, 7vw, 80px); line-height: 0.97; letter-spacing: -2px; color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .product-title { font-family: var(--font-exo2); font-weight: var(--type-detail-weight); font-size: var(--type-detail-size); line-height: var(--type-detail-leading); letter-spacing: var(--type-detail-tracking); color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
         .product-hero-right { animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px; }
-        .product-tagline { font-size: clamp(16px, 1.8vw, 20px); font-weight: 300; color: var(--grey-mid); line-height: 1.7; margin-bottom: 32px; }
+        .product-tagline { font-size: var(--type-sub-size); font-weight: var(--type-sub-weight); color: var(--grey-mid); line-height: var(--type-sub-leading); margin-bottom: 32px; }
         .product-links { display: flex; flex-direction: column; gap: 8px; }
         .product-link-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border: 1px solid rgba(255,255,255,0.15); color: var(--white); font-size: 13px; font-family: var(--font-dm); text-decoration: none; transition: border-color var(--transition-base), background var(--transition-base); }
         .product-link-btn:hover { border-color: var(--orange); background: rgba(219,103,39,0.06); }

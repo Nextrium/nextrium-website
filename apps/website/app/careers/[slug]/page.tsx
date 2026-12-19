@@ -62,7 +62,7 @@ export default async function RolePage({ params }: Props) {
         .role-hero-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; animation: fadeUp 0.6s ease both; }
         .role-badge { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; border: 1px solid rgba(255,255,255,0.12); color: var(--grey-mid); }
         .role-badge-team { color: var(--orange); border-color: rgba(219,103,39,0.3); }
-        .role-title { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(36px, 6vw, 72px); line-height: 0.97; letter-spacing: -2px; color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .role-title { font-family: var(--font-exo2); font-weight: var(--type-detail-weight); font-size: var(--type-detail-size); line-height: var(--type-detail-leading); letter-spacing: var(--type-detail-tracking); color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
         .role-hero-right { animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px; }
         .role-details { display: flex; flex-direction: column; gap: 0; }
         .role-detail-row { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }

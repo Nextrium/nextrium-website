@@ -120,16 +120,16 @@ export default async function HomePage() {
         }
         .hero-content { position: relative; z-index: 1; }
         .hero-headline {
-          font-family: var(--font-exo2); font-weight: 900;
-          font-size: clamp(56px, 11vw, 108px);
-          line-height: 0.93; letter-spacing: -3px;
+          font-family: var(--font-exo2); font-weight: var(--type-display-weight);
+          font-size: var(--type-display-size);
+          line-height: var(--type-display-leading); letter-spacing: var(--type-display-tracking);
           color: var(--white); margin-bottom: 28px;
           animation: fadeUp 0.8s ease both; animation-delay: 0.1s;
         }
         .hero-headline em { font-style: normal; color: var(--orange); }
         .hero-sub {
-          font-weight: 300; font-size: clamp(15px, 1.6vw, 18px);
-          color: var(--grey-mid); line-height: 1.7;
+          font-weight: var(--type-sub-weight); font-size: var(--type-sub-size);
+          color: var(--grey-mid); line-height: var(--type-sub-leading);
           max-width: 480px; margin-bottom: 52px;
           animation: fadeUp 0.8s ease both; animation-delay: 0.25s;
         }

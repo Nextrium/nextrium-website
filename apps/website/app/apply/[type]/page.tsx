@@ -44,9 +44,9 @@ export default async function ApplyByTypePage({ params }: Props) {
         .apply-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 60% at 90% 10%, color-mix(in srgb, var(--orange) 9%, transparent) 0%, transparent 55%), radial-gradient(ellipse 40% 50% at 5% 90%, color-mix(in srgb, var(--teal) 6%, transparent) 0%, transparent 50%); }
         .apply-hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 72px 72px; }
         .apply-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
-        .apply-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(48px, 8vw, 88px); line-height: 0.95; letter-spacing: -2.5px; color: var(--white); margin-bottom: 0; }
+        .apply-headline { font-family: var(--font-exo2); font-weight: var(--type-hero-weight); font-size: var(--type-hero-size); line-height: var(--type-hero-leading); letter-spacing: var(--type-hero-tracking); color: var(--white); margin-bottom: 0; }
         .apply-headline em { font-style: normal; color: var(--orange); }
-        .apply-hero-desc { font-family: var(--font-dm); font-weight: 300; font-size: clamp(15px, 1.6vw, 18px); color: var(--grey-mid); line-height: 1.75; padding-bottom: 8px; }
+        .apply-hero-desc { font-family: var(--font-dm); font-weight: var(--type-sub-weight); font-size: var(--type-sub-size); color: var(--grey-mid); line-height: var(--type-sub-leading); padding-bottom: 8px; }
         .apply-section { background: var(--navy-deep); padding: 80px 0; min-height: 45vh; }
         @media (max-width: 900px) { .apply-hero-inner { grid-template-columns: 1fr; gap: 32px; } }
       `}</style>

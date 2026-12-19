@@ -16,7 +16,7 @@ Private operational notes, plans, and phase security reviews live in the private
   - Main project (`@nextrium/supabase/server`): backs `apps/website` and `apps/dashboard` (internal staff, content, applications, internal tasks). One row per person in `dashboard_users` (role + `is_team_member` flag); all active dashboard roles can contribute with contributor tables linked to `auth.users(id)`.
   - Community project (`@nextrium/supabase/community/server`): backs `apps/contribute` and `/portal/*` admin pages inside `apps/dashboard`.
 - **Database rules:** Never commit SQL schema or migration files to Git (`supabase/schema.sql` is gitignored). Changes must be additive-only by default; any genuinely unavoidable `DROP` in any environment requires explicit owner approval first.
-- **Multi-brand isolation:** Never hard-code brand names, domains, email domains, or brand colors outside marketing copy or approved data-key exemptions (`scripts/brand-exempt.json`). Read brand tokens from `@nextrium/brand` and keep `npm run brand:check` passing.
+- **Multi-brand isolation:** Never hard-code brand names, domains, email domains, brand colors, or page hero/dashboard typography sizes outside marketing copy or approved data-key exemptions (`scripts/brand-exempt.json`). Read color and typography tokens (`--type-*`) from `@nextrium/brand` (emitted via `brandCssVariables()`) and keep `npm run brand:check` passing.
 - **Dashboard UI contrast:** Never use `var(--grey-dark)` for dashboard text (unreadable on navy backgrounds).
 - **CI workflows:** Keep `.github/workflows/aegis.yml` and `.github/dependabot.yml` intact; pin all GitHub Actions and reusable workflows to full 40-character commit SHAs.
 

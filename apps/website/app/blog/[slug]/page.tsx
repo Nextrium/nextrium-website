@@ -83,8 +83,8 @@ export default async function BlogPostPage({ params }: Props) {
         .post-hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 72px 72px; }
         .post-hero-inner { position: relative; z-index: 1; max-width: 860px; }
         .post-type-badge { display: inline-block; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; margin-bottom: 20px; animation: fadeUp 0.6s ease both; }
-        .post-title { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(36px, 6vw, 72px); line-height: 1.0; letter-spacing: -2px; color: var(--white); margin-bottom: 24px; animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
-        .post-excerpt { font-size: clamp(16px, 1.8vw, 20px); font-weight: 300; color: var(--grey-mid); line-height: 1.7; margin-bottom: 32px; max-width: 680px; animation: fadeUp 0.7s ease both; animation-delay: 0.2s; }
+        .post-title { font-family: var(--font-exo2); font-weight: var(--type-detail-weight); font-size: var(--type-detail-size); line-height: var(--type-detail-leading); letter-spacing: var(--type-detail-tracking); color: var(--white); margin-bottom: 24px; animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .post-excerpt { font-size: var(--type-sub-size); font-weight: var(--type-sub-weight); color: var(--grey-mid); line-height: var(--type-sub-leading); margin-bottom: 32px; max-width: 680px; animation: fadeUp 0.7s ease both; animation-delay: 0.2s; }
         .post-meta { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; animation: fadeUp 0.7s ease both; animation-delay: 0.3s; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
         .post-meta-author { font-size: 14px; color: var(--white); font-weight: 500; }
         .post-meta-date { font-family: var(--font-mono); font-size: 10px; color: var(--grey-mid); letter-spacing: 0.1em; }
