@@ -18,6 +18,7 @@ export const BLOCKED_PATHS: Record<string, string[]> = {
     '/ai-engine',
     '/tasks',
     '/reviews',
+    '/opportunities',
     // Contributor portal admin (applicants, tasks, reviews): admin and moderator only.
     '/portal',
   ],
@@ -34,6 +35,7 @@ export const BLOCKED_PATHS: Record<string, string[]> = {
     '/ai-engine',
     '/tasks',
     '/reviews',
+    '/opportunities',
     // Contributor portal admin (applicants, tasks, reviews): admin and moderator only.
     '/portal',
   ],
@@ -42,6 +44,7 @@ export const BLOCKED_PATHS: Record<string, string[]> = {
   moderator: [
     '/settings/team',
     '/settings/automations',
+    '/settings/modules',
     '/logs',
     // Admin-only, like /logs.
     '/portal/audit',
@@ -66,6 +69,19 @@ export const ALLOWED_PATHS: Record<string, string[]> = {
   member: ['/people', '/my-tasks', '/leaderboard'],
 }
 
+// Narrow module routes that community staff can reach when allowed by module settings.
+// Each page and server action re-checks application_modules.allowed_roles fresh from the DB.
+const COMMUNITY_MODULE_PREFIXES = [
+  '/applications/events',
+  '/applications/pilots',
+  '/opportunities/events',
+  '/opportunities/pilots',
+]
+
+function matchesPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(prefix + '/')
+}
+
 export function isRestricted(pathname: string, role: string): boolean {
   const allowed = ALLOWED_PATHS[role]
   if (allowed) {
@@ -76,5 +92,8 @@ export function isRestricted(pathname: string, role: string): boolean {
   // about silently received community-level access.
   const blocked = BLOCKED_PATHS[role]
   if (!blocked) return true
+  if (role === 'community' && COMMUNITY_MODULE_PREFIXES.some((p) => matchesPrefix(pathname, p))) {
+    return false
+  }
   return blocked.some((path) => pathname.startsWith(path))
 }
