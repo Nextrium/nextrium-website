@@ -120,6 +120,9 @@ export async function POST(request: Request) {
     let cvBytes: Buffer | null = null
     let checkedCv: CheckedCv | null = null
     if (cvFile && cvFile.size > 0) {
+      if (cvFile.size > 10 * 1024 * 1024) {
+        return NextResponse.json({ error: 'CV file must be 10 MB or smaller.' }, { status: 400 })
+      }
       cvBytes = Buffer.from(await cvFile.arrayBuffer())
       const checked = checkCvFile(cvBytes)
       if ('error' in checked) return NextResponse.json({ error: checked.error }, { status: 400 })
@@ -210,17 +213,21 @@ export async function POST(request: Request) {
     // if Brevo is unreachable, throwing here returned a 500 for a stored
     // application, and the candidate's retry then hit the 409 duplicate check.
     try {
+      const apiKey = process.env.BREVO_API_KEY
+      const senderEmail = process.env.BREVO_SENDER_EMAIL
+      if (apiKey && senderEmail) {
       const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
+        signal: AbortSignal.timeout(6000),
         headers: {
           'Content-Type': 'application/json',
-          'api-key':      process.env.BREVO_API_KEY!,
+          'api-key':      apiKey,
         },
         body: JSON.stringify({
-          sender:  { name: `${brand.styledName} Website`, email: process.env.BREVO_SENDER_EMAIL! },
+          sender:  { name: `${brand.styledName} Website`, email: senderEmail },
           to:      [{ email: brand.emails.hello, name: brand.styledName }],
           replyTo: { email: email.trim(), name: name.trim() },
-          subject: `[${brand.styledName}] New application from ${singleLine(name)}${role_title ? ` — ${singleLine(role_title)}` : ''}`,
+          subject: `[${brand.styledName}] New application from ${singleLine(name)}${role_title ? ` - ${singleLine(role_title)}` : ''}`,
           htmlContent: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
               <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
@@ -268,14 +275,15 @@ export async function POST(request: Request) {
       // Send confirmation email to applicant
       await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
+        signal: AbortSignal.timeout(6000),
         headers: {
           'Content-Type': 'application/json',
-          'api-key':      process.env.BREVO_API_KEY!,
+          'api-key':      apiKey,
         },
         body: JSON.stringify({
-          sender:  { name: brand.styledName, email: process.env.BREVO_SENDER_EMAIL! },
+          sender:  { name: brand.styledName, email: senderEmail },
           to:      [{ email: email.trim(), name: name.trim() }],
-          subject: `We received your application${role_title ? ` — ${singleLine(role_title)}` : ''} | ${brand.styledName}`,
+          subject: `We received your application${role_title ? ` - ${singleLine(role_title)}` : ''} | ${brand.styledName}`,
           htmlContent: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
               <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
@@ -299,6 +307,7 @@ export async function POST(request: Request) {
           `,
         }),
       })
+      }
     } catch (emailErr) {
       console.error('Application notification email failed:', emailErr)
     }
@@ -307,7 +316,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error('Applications route error:', err)
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Something went wrong.' },
+      { error: 'Something went wrong. Please try again.' },
       { status: 500 }
     )
   }

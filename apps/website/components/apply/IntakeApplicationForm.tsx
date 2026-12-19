@@ -86,8 +86,8 @@ export default function IntakeApplicationForm({ moduleConfig, opportunity }: Pro
         .if-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .if-group { display: flex; flex-direction: column; gap: 6px; }
         .if-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-mid); }
-        .if-input, .if-select, .if-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.1); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 11px 13px; width: 100%; outline: none; min-height: 42px; }
-        .if-input:focus, .if-select:focus, .if-textarea:focus { border-color: var(--orange); }
+        .if-input, .if-select, .if-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.1); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 11px 13px; width: 100%; min-height: 42px; }
+        .if-input:focus-visible, .if-select:focus-visible, .if-textarea:focus-visible, .if-submit:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
         .if-textarea { resize: vertical; min-height: 100px; }
         .if-submit { background: var(--orange); border: 1px solid var(--orange); color: var(--white); font-family: var(--font-dm); font-size: 14px; font-weight: 500; padding: 14px 22px; min-height: 46px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
         .if-submit:hover:not(:disabled) { background: var(--orange-f); }
@@ -97,12 +97,12 @@ export default function IntakeApplicationForm({ moduleConfig, opportunity }: Pro
       `}</style>
       {status === 'error' && <div className="if-err" role="alert">{error}</div>}
       <div className="if-row">
-        <div className="if-group"><label className="if-label" htmlFor="if-name">Full name</label><input id="if-name" className="if-input" required value={name} onChange={(e) => setName(e.target.value)} /></div>
-        <div className="if-group"><label className="if-label" htmlFor="if-email">Email address</label><input id="if-email" type="email" className="if-input" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+        <div className="if-group"><label className="if-label" htmlFor="if-name">Full name</label><input id="if-name" name="name" autoComplete="name" className="if-input" required value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="if-group"><label className="if-label" htmlFor="if-email">Email address</label><input id="if-email" name="email" type="email" autoComplete="email" spellCheck={false} className="if-input" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
       </div>
       <div className="if-row">
-        <div className="if-group"><label className="if-label" htmlFor="if-phone">Phone (optional)</label><input id="if-phone" type="tel" className="if-input" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-        <div className="if-group"><label className="if-label" htmlFor="if-loc">Location</label><input id="if-loc" className="if-input" placeholder="City, Country" value={location} onChange={(e) => setLocation(e.target.value)} /></div>
+        <div className="if-group"><label className="if-label" htmlFor="if-phone">Phone (optional)</label><input id="if-phone" name="phone" type="tel" autoComplete="tel" className="if-input" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+        <div className="if-group"><label className="if-label" htmlFor="if-loc">Location</label><input id="if-loc" name="location" className="if-input" placeholder="City, Country" value={location} onChange={(e) => setLocation(e.target.value)} /></div>
       </div>
 
       {fields.map((f) => (

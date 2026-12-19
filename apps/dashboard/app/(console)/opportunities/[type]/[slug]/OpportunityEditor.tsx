@@ -112,8 +112,8 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
         .oe-field { display: flex; flex-direction: column; gap: 6px; }
         .oe-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-mid); }
         .oe-hint { font-size: 11.5px; color: var(--grey-mid); line-height: 1.5; }
-        .oe-input, .oe-select, .oe-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 13.5px; padding: 10px 12px; outline: none; width: 100%; }
-        .oe-input:focus, .oe-select:focus, .oe-textarea:focus { border-color: var(--orange); }
+        .oe-input, .oe-select, .oe-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 13.5px; padding: 10px 12px; width: 100%; }
+        .oe-input:focus-visible, .oe-select:focus-visible, .oe-textarea:focus-visible, .oe-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
         .oe-textarea { resize: vertical; min-height: 92px; line-height: 1.55; }
         .oe-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .oe-btn { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 16px; background: var(--orange); border: 1px solid var(--orange); color: var(--white); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; }
@@ -181,7 +181,14 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
               <div className="oe-panel-title">Listing details</div>
               <div className="oe-field">
                 <label className="oe-label" htmlFor="oe-slug">URL slug</label>
-                <input id="oe-slug" className="oe-input" value={slug} onChange={(e) => setSlug(slugifyOpportunity(e.target.value))} />
+                <input
+                  id="oe-slug"
+                  className="oe-input"
+                  spellCheck={false}
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-\s]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 80))}
+                  onBlur={() => setSlug((s) => slugifyOpportunity(s))}
+                />
                 <span className="oe-hint">/apply/{moduleKey}/{slug || 'your-slug'}</span>
               </div>
               <div className="oe-field">

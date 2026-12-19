@@ -49,6 +49,9 @@ export async function POST(request: Request) {
 
     // Best-effort notification so a transient email outage never returns 500 after saving.
     try {
+      const apiKey = process.env.BREVO_API_KEY
+      const senderEmail = process.env.BREVO_SENDER_EMAIL
+      if (apiKey && senderEmail) {
       const notification = buildContactEmail({
         firstName: first_name,
         lastName: last_name,
@@ -60,12 +63,13 @@ export async function POST(request: Request) {
 
       const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
+        signal: AbortSignal.timeout(6000),
         headers: {
           'Content-Type': 'application/json',
-          'api-key': process.env.BREVO_API_KEY!,
+          'api-key': apiKey,
         },
         body: JSON.stringify({
-          sender: { name: `${brand.styledName} Website`, email: process.env.BREVO_SENDER_EMAIL! },
+          sender: { name: `${brand.styledName} Website`, email: senderEmail },
           to: [{ email: brand.emails.hello, name: brand.styledName }],
           replyTo: { email, name: notification.replyName },
           subject: notification.subject,
@@ -77,6 +81,7 @@ export async function POST(request: Request) {
         const brevoError = await brevoRes.json()
         console.error('Brevo error:', brevoError)
       }
+      }
     } catch (emailErr) {
       console.error('Contact notification email failed:', emailErr)
     }
@@ -85,7 +90,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error('Contact route error:', err)
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Something went wrong.' },
+      { error: 'Something went wrong. Please try again.' },
       { status: 500 }
     )
   }

@@ -26,8 +26,12 @@ export async function loadApplicationModules(): Promise<{
     if (!MISSING_TABLE_CODES.has(error.code)) {
       console.warn('[applications] loadApplicationModules failed:', error.message)
     }
+    // Fail closed on any DB error so revoked community-role access is never re-granted by a fallback preset.
     return {
-      modules: APPLICATION_MODULE_KEYS.map((key) => resolveModuleConfig(key)),
+      modules: APPLICATION_MODULE_KEYS.map((key) => ({
+        ...resolveModuleConfig(key),
+        allowed_roles: ['admin', 'moderator'],
+      })),
       tableReady: false,
     }
   }

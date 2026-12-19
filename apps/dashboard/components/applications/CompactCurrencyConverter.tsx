@@ -24,7 +24,7 @@ export default function CompactCurrencyConverter({ budget, rates, dark = true }:
       fontSize: 12.5,
       color: dark ? 'var(--white)' : 'var(--navy-deep)',
     }}>
-      <span style={{ fontWeight: 700, fontFamily: 'var(--font-exo2)' }}>{summary.text}</span>
+      <span style={{ fontWeight: 700, fontFamily: 'var(--font-exo2)', fontVariantNumeric: 'tabular-nums' }}>{summary.text}</span>
       {hasNumeric && (
         <select
           aria-label="Convert budget currency"

@@ -48,6 +48,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
         .od-meta { border-top: 1px solid rgba(255,255,255,0.08); }
         .od-meta-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; color: var(--off-white); }
         .od-meta-row span:first-child { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); }
+        .od-cover { width: 100%; max-height: 460px; object-fit: cover; display: block; margin-top: 36px; background: var(--navy-mid); }
         .od-body { background: var(--off-white); padding: 64px 0; }
         .od-body-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
         .od-brief { color: var(--navy-deep); font-size: 15.5px; line-height: 1.8; overflow-wrap: anywhere; }
@@ -78,6 +79,10 @@ export default async function OpportunityDetailPage({ params }: Props) {
               {opportunity.capacity && <div className="od-meta-row"><span>Slots</span><span>{opportunity.capacity}</span></div>}
             </div>
           </div>
+          {typeof opportunity.cover_image_url === 'string' && /^https?:\/\//i.test(opportunity.cover_image_url) && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={opportunity.cover_image_url} alt={opportunity.title} width={1200} height={630} className="od-cover" />
+          )}
         </div>
       </section>
 
@@ -109,6 +114,10 @@ export default async function OpportunityDetailPage({ params }: Props) {
               )}
             </div>
           </div>
+          {typeof opportunity.cover_image_url === 'string' && /^https?:\/\//i.test(opportunity.cover_image_url) && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={opportunity.cover_image_url} alt={opportunity.title} width={1200} height={630} className="od-cover" />
+          )}
         </div>
       </section>
 

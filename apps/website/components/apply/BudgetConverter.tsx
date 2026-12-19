@@ -57,6 +57,7 @@ export default function BudgetConverter({ budget, rates: initialRates, surface =
         fontFamily: 'var(--font-exo2)',
         fontWeight: 700,
         fontSize: compact ? 13.5 : 17,
+        fontVariantNumeric: 'tabular-nums',
         color: isDark ? 'var(--white)' : 'var(--navy-deep)',
         letterSpacing: '-0.2px',
       }}>

@@ -75,7 +75,7 @@ export default async function OpportunitiesListPage({ params }: Props) {
                   const open = isOpportunityOpen(opp, now)
                   const budgetText = opp.budget_json?.mode && opp.budget_json.mode !== 'none'
                     ? formatBudgetSummary(opp.budget_json).text
-                    : '—'
+                    : '-'
                   return (
                     <tr key={opp.id}>
                       <td>

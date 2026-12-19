@@ -29,14 +29,16 @@ export default function CustomQuestionsEditor({ questions, onChange }: Props) {
       {questions.map((q, i) => (
         <div key={q.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
           <input
+            aria-label={`Custom question ${i + 1}`}
             className="oe-input"
             maxLength={200}
             value={q.label}
             onChange={(e) => update(i, { label: e.target.value })}
-            placeholder={`Question ${i + 1}`}
+            placeholder={`Question ${i + 1}…`}
           />
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <select
+              aria-label={`Answer length for question ${i + 1}`}
               className="oe-select"
               style={{ width: 'auto', flex: '0 0 150px' }}
               value={q.kind}

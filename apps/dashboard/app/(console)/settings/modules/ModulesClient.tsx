@@ -90,6 +90,11 @@ export default function ModulesClient({
                 </span>
               </div>
               <div className="mod-desc">{mod.description}</div>
+              {mod.key === 'jobs' && (
+                <div style={{ fontSize: 11.5, color: 'var(--grey-mid)', lineHeight: 1.5 }}>
+                  Individual roles stay managed in Content &gt; Roles. Turning Jobs off hides it in the dashboard menu without closing active Careers roles.
+                </div>
+              )}
               <label className="mod-row">
                 <span>Module ON</span>
                 <input

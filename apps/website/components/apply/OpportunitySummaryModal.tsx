@@ -43,7 +43,9 @@ export default function OpportunitySummaryModal({ opportunity, moduleLabel, rate
         .osm-title { font-family: var(--font-exo2); font-size: clamp(22px, 3vw, 28px); font-weight: 800; color: var(--white); letter-spacing: -0.5px; line-height: 1.15; }
         .osm-close { background: none; border: 1px solid rgba(255,255,255,0.14); color: var(--grey-mid); width: 36px; height: 36px; cursor: pointer; font-size: 16px; flex-shrink: 0; }
         .osm-close:hover { color: var(--white); border-color: rgba(255,255,255,0.35); }
-        .osm-body { flex: 1; overflow-y: auto; padding: 20px 26px; display: flex; flex-direction: column; gap: 18px; }
+        .osm-close:focus-visible, .osm-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        .osm-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 26px; display: flex; flex-direction: column; gap: 18px; }
+        .osm-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--navy-mid); }
         .osm-summary { font-size: 14.5px; line-height: 1.7; color: var(--off-white); }
         .osm-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; padding: 14px; background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.06); }
         .osm-meta-label { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey-mid); margin-bottom: 4px; }
@@ -70,6 +72,10 @@ export default function OpportunitySummaryModal({ opportunity, moduleLabel, rate
         </div>
 
         <div className="osm-body">
+          {typeof opportunity.cover_image_url === 'string' && /^https?:\/\//i.test(opportunity.cover_image_url) && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={opportunity.cover_image_url} alt={opportunity.title} width={640} height={360} className="osm-cover" />
+          )}
           <p className="osm-summary">{opportunity.summary}</p>
 
           <div className="osm-meta">
