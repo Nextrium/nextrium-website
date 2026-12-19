@@ -22,14 +22,19 @@ export interface CurrencyMeta {
 }
 
 export const CURRENCY_META: Record<CurrencyCode, CurrencyMeta> = {
-  USD:  { code: 'USD',  label: 'US Dollar',    symbol: '$',     decimals: 2, isCrypto: false, coingeckoId: null },
-  NGN:  { code: 'NGN',  label: 'Nigerian Naira', symbol: '₦',   decimals: 0, isCrypto: false, coingeckoId: null },
-  USDT: { code: 'USDT', label: 'Tether',       symbol: 'USDT ', decimals: 2, isCrypto: true,  coingeckoId: 'tether' },
-  USDC: { code: 'USDC', label: 'USD Coin',     symbol: 'USDC ', decimals: 2, isCrypto: true,  coingeckoId: 'usd-coin' },
-  ADA:  { code: 'ADA',  label: 'Cardano',      symbol: 'ADA ',  decimals: 2, isCrypto: true,  coingeckoId: 'cardano' },
-  BTC:  { code: 'BTC',  label: 'Bitcoin',      symbol: 'BTC ',  decimals: 6, isCrypto: true,  coingeckoId: 'bitcoin' },
-  ETH:  { code: 'ETH',  label: 'Ethereum',     symbol: 'ETH ',  decimals: 4, isCrypto: true,  coingeckoId: 'ethereum' },
-  SOL:  { code: 'SOL',  label: 'Solana',       symbol: 'SOL ',  decimals: 3, isCrypto: true,  coingeckoId: 'solana' },
+  USD:  { code: 'USD',  label: 'US Dollar',      symbol: '$',      decimals: 2, isCrypto: false, coingeckoId: null },
+  NGN:  { code: 'NGN',  label: 'Nigerian Naira', symbol: '₦',      decimals: 0, isCrypto: false, coingeckoId: null },
+  USDT: { code: 'USDT', label: 'Tether',         symbol: '$USDT ', decimals: 2, isCrypto: true,  coingeckoId: 'tether' },
+  USDC: { code: 'USDC', label: 'USD Coin',       symbol: '$USDC ', decimals: 2, isCrypto: true,  coingeckoId: 'usd-coin' },
+  ADA:  { code: 'ADA',  label: 'Cardano',        symbol: '$ADA ',  decimals: 2, isCrypto: true,  coingeckoId: 'cardano' },
+  BTC:  { code: 'BTC',  label: 'Bitcoin',        symbol: '$BTC ',  decimals: 6, isCrypto: true,  coingeckoId: 'bitcoin' },
+  ETH:  { code: 'ETH',  label: 'Ethereum',       symbol: '$ETH ',  decimals: 4, isCrypto: true,  coingeckoId: 'ethereum' },
+  SOL:  { code: 'SOL',  label: 'Solana',         symbol: '$SOL ',  decimals: 3, isCrypto: true,  coingeckoId: 'solana' },
+}
+
+/** Compact dropdown display label: ₦ NGN for Naira and $CODE for all other currencies. */
+export function currencyDisplayTag(code: CurrencyCode): string {
+  return code === 'NGN' ? '₦ NGN' : `$${code}`
 }
 
 export interface BudgetConfig {

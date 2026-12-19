@@ -1,7 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { SUPPORTED_CURRENCIES, formatBudgetSummary, isCurrencyCode, type BudgetConfig, type CurrencyCode, type UsdRatesMap } from '@nextrium/applications-core/budget'
+import {
+  SUPPORTED_CURRENCIES,
+  currencyDisplayTag,
+  formatBudgetSummary,
+  isCurrencyCode,
+  type BudgetConfig,
+  type CurrencyCode,
+  type UsdRatesMap,
+} from '@nextrium/applications-core/budget'
 
 interface Props {
   budget: BudgetConfig
@@ -44,7 +52,7 @@ export default function CompactCurrencyConverter({ budget, rates, dark = true }:
           }}
         >
           {SUPPORTED_CURRENCIES.map((code) => (
-            <option key={code} value={code}>{code}</option>
+            <option key={code} value={code}>{currencyDisplayTag(code)}</option>
           ))}
         </select>
       )}

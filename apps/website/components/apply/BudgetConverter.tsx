@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import {
   SUPPORTED_CURRENCIES,
+  currencyDisplayTag,
   formatBudgetSummary,
   isCurrencyCode,
   type BudgetConfig,
@@ -84,7 +85,7 @@ export default function BudgetConverter({ budget, rates: initialRates, surface =
           }}
         >
           {SUPPORTED_CURRENCIES.map((code) => (
-            <option key={code} value={code}>{code}</option>
+            <option key={code} value={code}>{currencyDisplayTag(code)}</option>
           ))}
         </select>
       )}
@@ -94,7 +95,7 @@ export default function BudgetConverter({ budget, rates: initialRates, surface =
       )}
       {!compact && !refreshing && summary.isEstimate && (
         <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: isDark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>
-          Live estimate · base {budget.currency}
+          Live estimate · base {currencyDisplayTag(budget.currency)}
         </span>
       )}
       {!compact && !refreshing && summary.convertedUnavailable && (

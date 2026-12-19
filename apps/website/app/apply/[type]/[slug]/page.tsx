@@ -87,8 +87,9 @@ export default async function OpportunityDetailPage({ params }: Props) {
         .od-list li { display: flex; align-items: flex-start; gap: 12px; color: var(--grey-dark); font-family: var(--font-dm); font-size: 15px; line-height: 1.6; }
         .od-list li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); margin-top: 9px; flex-shrink: 0; }
         .od-apply { background: var(--navy-deep); padding: var(--section-py) 0; }
-        .od-apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+        .od-apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
         .od-apply-title { font-family: var(--font-exo2); font-weight: 800; font-size: clamp(28px, 3.5vw, 44px); color: var(--white); letter-spacing: -1px; line-height: 1.05; margin-bottom: 16px; }
+        .od-apply-title em { font-style: normal; color: var(--orange); }
         .od-apply-desc { font-family: var(--font-dm); font-size: 15px; color: var(--grey-mid); line-height: 1.75; }
         @media (max-width: 900px) { .od-grid, .od-body-grid, .od-apply-grid { grid-template-columns: 1fr; gap: 40px; } }
         @media (max-width: 600px) { .od-meta-row { grid-template-columns: 1fr; gap: 2px; } }
@@ -143,6 +144,12 @@ export default async function OpportunityDetailPage({ params }: Props) {
                   </ul>
                 </div>
               )}
+              {open && (
+                <div className="od-card">
+                  <div className="od-card-title">Ready to apply?</div>
+                  <IntakeApplicationForm moduleConfig={moduleConfig} opportunity={opportunity} />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -154,23 +161,25 @@ export default async function OpportunityDetailPage({ params }: Props) {
             <div>
               <SectionTag label="Apply" />
               <h2 className="od-apply-title">
-                {open ? 'Submit your application.' : 'Applications closed.'}
+                {open ? <>Ready to <em>apply?</em></> : 'Applications closed.'}
               </h2>
               <p className="od-apply-desc">
                 {open
-                  ? 'Fill in the form below. Our team reviews every submission directly and follows up by email.'
+                  ? 'Complete the short guided form when you are ready. Our team reviews every submission directly and sends a receipt to your inbox.'
                   : 'This opportunity is no longer accepting new applications. Browse other open opportunities below.'}
               </p>
             </div>
-            {open ? (
-              <IntakeApplicationForm moduleConfig={moduleConfig} opportunity={opportunity} />
-            ) : (
-              <div style={{ padding: 32, background: 'var(--navy)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <Link href="/apply" style={{ color: 'var(--orange)', fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', textDecoration: 'none' }}>
-                  View all open opportunities →
-                </Link>
-              </div>
-            )}
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              {open ? (
+                <IntakeApplicationForm moduleConfig={moduleConfig} opportunity={opportunity} />
+              ) : (
+                <div style={{ padding: 32, background: 'var(--navy)', border: '1px solid rgba(255,255,255,0.06)', width: '100%' }}>
+                  <Link href="/apply" style={{ color: 'var(--orange)', fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', textDecoration: 'none' }}>
+                    View all open opportunities →
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
