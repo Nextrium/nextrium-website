@@ -1,0 +1,21 @@
+{
+  "name": "@nextrium/applications-core",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./modules": "./src/modules.ts",
+    "./budget": "./src/budget.ts",
+    "./opportunity": "./src/opportunity.ts",
+    "./intake": "./src/intake.ts",
+    "./emails": "./src/emails.ts"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "test": "tsx --test \"src/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  }
+}
