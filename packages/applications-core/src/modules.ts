@@ -40,6 +40,7 @@ export interface ModuleFeatures {
   duplicateGuard: boolean
   capacityLimit: boolean
   autoReply: boolean
+  teamIntake: boolean
 }
 
 export interface ApplicationModuleRecord {
@@ -97,7 +98,7 @@ export const MODULE_PRESETS: Record<ModuleKey, ModulePreset> = {
     accepting_submissions: true,
     allowed_roles: ['admin', 'moderator'],
     statuses: STANDARD_STATUSES,
-    features: { uploads: true, budget: false, duplicateGuard: true, capacityLimit: false, autoReply: true },
+    features: { uploads: true, budget: false, duplicateGuard: true, capacityLimit: false, autoReply: true, teamIntake: false },
     fields: [],
     supportsBudget: false,
     publicListingPath: '/careers',
@@ -112,11 +113,8 @@ export const MODULE_PRESETS: Record<ModuleKey, ModulePreset> = {
     accepting_submissions: true,
     allowed_roles: ['admin', 'moderator', 'community'],
     statuses: EVENT_STATUSES,
-    features: { uploads: true, budget: true, duplicateGuard: true, capacityLimit: true, autoReply: true },
+    features: { uploads: true, budget: true, duplicateGuard: true, capacityLimit: true, autoReply: true, teamIntake: true },
     fields: [
-      { key: 'attendance_type', label: 'Joining as', kind: 'select', required: true, options: [{ value: 'individual', label: 'Individual' }, { value: 'team', label: 'Team' }] },
-      { key: 'team_name', label: 'Team name', kind: 'text', required: false, maxLength: 120, placeholder: 'Optional if joining solo' },
-      { key: 'team_size', label: 'Team size', kind: 'number', required: false, placeholder: '1' },
       { key: 'participation_role', label: 'Role or track', kind: 'select', required: true, options: [{ value: 'attendee', label: 'Attendee' }, { value: 'builder', label: 'Builder' }, { value: 'designer', label: 'Designer' }, { value: 'speaker', label: 'Speaker' }, { value: 'mentor', label: 'Mentor' }] },
       { key: 'profile_url', label: 'LinkedIn or GitHub', kind: 'url', required: false, maxLength: 500, placeholder: 'https://' },
       { key: 'goal', label: 'What you hope to build or learn', kind: 'textarea', required: true, maxLength: 3000 },
@@ -134,9 +132,8 @@ export const MODULE_PRESETS: Record<ModuleKey, ModulePreset> = {
     accepting_submissions: true,
     allowed_roles: ['admin', 'moderator'],
     statuses: CONTRACT_STATUSES,
-    features: { uploads: true, budget: true, duplicateGuard: true, capacityLimit: false, autoReply: true },
+    features: { uploads: true, budget: true, duplicateGuard: true, capacityLimit: false, autoReply: true, teamIntake: true },
     fields: [
-      { key: 'vendor_name', label: 'Company or studio name', kind: 'text', required: false, maxLength: 160, placeholder: 'Leave blank if applying solo' },
       { key: 'specialty', label: 'Specialty area', kind: 'text', required: true, maxLength: 160, placeholder: 'e.g. Smart contracts, Brand design' },
       { key: 'portfolio_url', label: 'Portfolio or GitHub', kind: 'url', required: true, maxLength: 500, placeholder: 'https://' },
       { key: 'proposal', label: 'Proposal and approach', kind: 'textarea', required: true, maxLength: 6000 },
@@ -155,7 +152,7 @@ export const MODULE_PRESETS: Record<ModuleKey, ModulePreset> = {
     accepting_submissions: true,
     allowed_roles: ['admin', 'moderator'],
     statuses: STANDARD_STATUSES,
-    features: { uploads: true, budget: true, duplicateGuard: true, capacityLimit: true, autoReply: true },
+    features: { uploads: true, budget: true, duplicateGuard: true, capacityLimit: true, autoReply: true, teamIntake: false },
     fields: [
       { key: 'current_role', label: 'Current role or background', kind: 'text', required: true, maxLength: 160 },
       { key: 'community_or_campus', label: 'Community, campus, or city', kind: 'text', required: false, maxLength: 160 },
@@ -177,7 +174,7 @@ export const MODULE_PRESETS: Record<ModuleKey, ModulePreset> = {
     accepting_submissions: true,
     allowed_roles: ['admin', 'moderator'],
     statuses: CONTRACT_STATUSES,
-    features: { uploads: true, budget: true, duplicateGuard: false, capacityLimit: false, autoReply: true },
+    features: { uploads: true, budget: true, duplicateGuard: false, capacityLimit: false, autoReply: true, teamIntake: false },
     fields: [
       { key: 'organisation', label: 'Organization name', kind: 'text', required: true, maxLength: 180 },
       { key: 'role_title', label: 'Your role or title', kind: 'text', required: true, maxLength: 140 },
@@ -199,7 +196,7 @@ export const MODULE_PRESETS: Record<ModuleKey, ModulePreset> = {
     accepting_submissions: true,
     allowed_roles: ['admin', 'moderator', 'community'],
     statuses: STANDARD_STATUSES,
-    features: { uploads: false, budget: false, duplicateGuard: true, capacityLimit: true, autoReply: true },
+    features: { uploads: false, budget: false, duplicateGuard: true, capacityLimit: true, autoReply: true, teamIntake: false },
     fields: [
       { key: 'organisation', label: 'Organization or project', kind: 'text', required: false, maxLength: 180 },
       { key: 'role_title', label: 'Your role', kind: 'text', required: true, maxLength: 140 },

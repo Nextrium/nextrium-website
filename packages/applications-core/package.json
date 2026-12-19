@@ -7,6 +7,8 @@
     "./budget": "./src/budget.ts",
     "./opportunity": "./src/opportunity.ts",
     "./intake": "./src/intake.ts",
+    "./participation": "./src/participation.ts",
+    "./questions": "./src/questions.ts",
     "./emails": "./src/emails.ts",
     "./liveRates": "./src/liveRates.ts"
   },

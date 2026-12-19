@@ -19,10 +19,14 @@ export default function ModulesClient({
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
-  async function save(mod: ApplicationModuleRecord, patch: Partial<ApplicationModuleRecord> & { allowCommunity?: boolean }) {
+  async function save(
+    mod: ApplicationModuleRecord,
+    patch: Partial<ApplicationModuleRecord> & { allowCommunity?: boolean; teamIntake?: boolean },
+  ) {
     const nextEnabled = patch.is_enabled ?? mod.is_enabled
     const nextAccepting = patch.accepting_submissions ?? mod.accepting_submissions
     const nextCommunity = patch.allowCommunity ?? mod.allowed_roles.includes('community')
+    const nextTeamIntake = patch.teamIntake ?? mod.features.teamIntake
 
     setBusyKey(mod.key)
     setMessage(null)
@@ -31,6 +35,7 @@ export default function ModulesClient({
       isEnabled: nextEnabled,
       acceptingSubmissions: nextAccepting,
       allowCommunity: nextCommunity,
+      teamIntake: nextTeamIntake,
     })
     setBusyKey(null)
     if (!res.ok) {
@@ -45,6 +50,7 @@ export default function ModulesClient({
               is_enabled: nextEnabled,
               accepting_submissions: nextAccepting,
               allowed_roles: nextCommunity && COMMUNITY_ELIGIBLE.has(m.key) ? ['admin', 'moderator', 'community'] : ['admin', 'moderator'],
+              features: { ...m.features, teamIntake: nextTeamIntake },
             }
           : m,
       ),
@@ -92,7 +98,7 @@ export default function ModulesClient({
               <div className="mod-desc">{mod.description}</div>
               {mod.key === 'jobs' && (
                 <div style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--grey-mid)', lineHeight: 1.55 }}>
-                  Individual roles stay managed in Content &gt; Roles. Turning Jobs off hides it in the dashboard menu without closing active Careers roles.
+                  Individual roles stay managed in Content &gt; Opportunities &gt; Jobs. Turning Jobs off hides it in the Applications menu without closing active Careers roles.
                 </div>
               )}
               <label className="mod-row">
@@ -115,6 +121,18 @@ export default function ModulesClient({
                   onChange={(e) => save(mod, { accepting_submissions: e.target.checked })}
                 />
               </label>
+              {mod.key !== 'jobs' && (
+                <label className="mod-row">
+                  <span>Allow team applications</span>
+                  <input
+                    type="checkbox"
+                    className="mod-toggle"
+                    checked={mod.features.teamIntake === true}
+                    disabled={busy}
+                    onChange={(e) => save(mod, { teamIntake: e.target.checked })}
+                  />
+                </label>
+              )}
               {COMMUNITY_ELIGIBLE.has(mod.key) && (
                 <label className="mod-row">
                   <span>Allow Community staff</span>

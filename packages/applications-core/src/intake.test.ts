@@ -57,6 +57,156 @@ test('parseIntakeSubmission validates contract answers, custom questions, terms,
   assert.ok('error' in badUrl)
 })
 
+test('parseIntakeSubmission validates individual vs team contracts with required team handles', () => {
+  const teamOk = parseIntakeSubmission('contracts', {
+    name: 'Ada Obi',
+    email: 'ada@studio.dev',
+    answers: {
+      applicant_type: 'team',
+      social_handle: '@ada_lead',
+      team_name: 'Naija Chain Studio',
+      team_members: [
+        { name: 'Ada Obi', handle: '@ada_lead' },
+        { name: 'Chidi Eze', handle: 'https://github.com/chidi' },
+      ],
+      specialty: 'Fullstack & Audits',
+      portfolio_url: 'https://studio.dev',
+      proposal: 'Two engineers delivering over 6 weeks.',
+      availability: 'Immediate',
+    },
+  })
+  assert.ok('submission' in teamOk)
+  assert.equal(teamOk.submission.organisation, 'Naija Chain Studio')
+  assert.equal(teamOk.submission.answers.applicant_type, 'team')
+  assert.equal(teamOk.submission.answers.team_size, '2')
+
+  const missingMembers = parseIntakeSubmission('contracts', {
+    name: 'Ada Obi',
+    email: 'ada@studio.dev',
+    answers: {
+      applicant_type: 'team',
+      team_name: 'Naija Chain Studio',
+      team_members: [],
+      specialty: 'Fullstack',
+      portfolio_url: 'https://studio.dev',
+      proposal: 'Proposal text',
+      availability: 'Now',
+    },
+  })
+  assert.ok('error' in missingMembers)
+
+  const missingHandle = parseIntakeSubmission('contracts', {
+    name: 'Ada Obi',
+    email: 'ada@studio.dev',
+    answers: {
+      applicant_type: 'team',
+      team_name: 'Naija Chain Studio',
+      team_members: [{ name: 'Chidi Eze', handle: '' }],
+      specialty: 'Fullstack',
+      portfolio_url: 'https://studio.dev',
+      proposal: 'Proposal text',
+      availability: 'Now',
+    },
+  })
+  assert.ok('error' in missingHandle)
+
+  const badType = parseIntakeSubmission('contracts', {
+    name: 'Ada Obi',
+    email: 'ada@studio.dev',
+    answers: {
+      applicant_type: 'unknown',
+      specialty: 'Fullstack',
+      portfolio_url: 'https://studio.dev',
+      proposal: 'Proposal text',
+      availability: 'Now',
+    },
+  })
+  assert.ok('error' in badType)
+})
+
+test('parseIntakeSubmission validates choice lists, checklists, applicant lists, and custom team rosters', () => {
+  const customQuestions = [
+    { id: 'q_choice', label: 'Track', kind: 'select' as const, required: true, options: ['Builders', 'Design'] },
+    { id: 'q_multi', label: 'Skills', kind: 'multiselect' as const, required: true, options: ['TypeScript', 'Rust', 'Design'] },
+    { id: 'q_list', label: 'Milestones', kind: 'list' as const, required: true },
+    { id: 'q_team', label: 'Co-leads', kind: 'team_members' as const, required: true },
+  ]
+  const baseProgram = {
+    name: 'Tunde Bello',
+    email: 'tunde@example.org',
+    answers: {
+      current_role: 'Student Lead',
+      weekly_hours: '8',
+      motivation: 'Grow campus builder activity.',
+      plan: 'Host monthly workshops.',
+    },
+  }
+
+  const ok = parseIntakeSubmission(
+    'programs',
+    {
+      ...baseProgram,
+      customAnswers: {
+        q_choice: 'Builders',
+        q_multi: ['TypeScript', 'Design', 'TypeScript'],
+        q_list: ['Kickoff workshop', '  ', 'Demo day'],
+        q_team: [{ name: 'Seyi Ade', handle: '@seyi_builds' }],
+      },
+    },
+    { customQuestions },
+  )
+  assert.ok('submission' in ok)
+  assert.equal(ok.submission.customAnswers.q_choice, 'Builders')
+  assert.deepEqual(ok.submission.customAnswers.q_multi, ['TypeScript', 'Design'])
+  assert.deepEqual(ok.submission.customAnswers.q_list, ['Kickoff workshop', 'Demo day'])
+  assert.deepEqual(ok.submission.customAnswers.q_team, [{ name: 'Seyi Ade', handle: '@seyi_builds' }])
+
+  const forgedChoice = parseIntakeSubmission(
+    'programs',
+    {
+      ...baseProgram,
+      customAnswers: {
+        q_choice: 'Injected',
+        q_multi: ['TypeScript'],
+        q_list: ['Milestone 1'],
+        q_team: [{ name: 'Seyi Ade', handle: '@seyi_builds' }],
+      },
+    },
+    { customQuestions },
+  )
+  assert.ok('error' in forgedChoice)
+
+  const forgedMulti = parseIntakeSubmission(
+    'programs',
+    {
+      ...baseProgram,
+      customAnswers: {
+        q_choice: 'Builders',
+        q_multi: ['TypeScript', 'NotAllowed'],
+        q_list: ['Milestone 1'],
+        q_team: [{ name: 'Seyi Ade', handle: '@seyi_builds' }],
+      },
+    },
+    { customQuestions },
+  )
+  assert.ok('error' in forgedMulti)
+
+  const emptyList = parseIntakeSubmission(
+    'programs',
+    {
+      ...baseProgram,
+      customAnswers: {
+        q_choice: 'Builders',
+        q_multi: ['TypeScript'],
+        q_list: ['   '],
+        q_team: [{ name: 'Seyi Ade', handle: '@seyi_builds' }],
+      },
+    },
+    { customQuestions },
+  )
+  assert.ok('error' in emptyList)
+})
+
 test('checkAttachmentFile verifies magic bytes for PDF, PNG, JPG, WEBP and blocks fake files', () => {
   assert.deepEqual(checkAttachmentFile(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31])), { extension: 'pdf', contentType: 'application/pdf' })
   assert.deepEqual(checkAttachmentFile(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), { extension: 'png', contentType: 'image/png' })

@@ -83,6 +83,7 @@ export async function POST(request: Request, { params }: Params) {
         customQuestions: opportunity.custom_questions ?? [],
         termsCount: (opportunity.terms_points ?? []).length,
         allowQuote,
+        teamIntake: moduleConfig.features.teamIntake,
         usdRateLookup: (currency) => ratesPayload?.rates?.[currency] ?? null,
       },
     )

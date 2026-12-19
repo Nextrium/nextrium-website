@@ -1,6 +1,8 @@
 import { isCurrencyCode, type CurrencyCode } from './budget'
 import { MODULE_PRESETS, type IntakeModuleKey } from './modules'
 import type { CustomQuestion } from './opportunity'
+import type { AnswerValue } from './participation'
+import { parseCustomAnswers, parseTeamParticipation } from './questions'
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 
@@ -28,8 +30,8 @@ export interface ParsedIntakeSubmission {
   phone: string | null
   location: string | null
   organisation: string | null
-  answers: Record<string, string>
-  customAnswers: Record<string, string>
+  answers: Record<string, AnswerValue>
+  customAnswers: Record<string, AnswerValue>
   quote: ParsedQuote | null
 }
 
@@ -82,6 +84,7 @@ export function parseIntakeSubmission(
     customQuestions?: CustomQuestion[]
     termsCount?: number
     allowQuote?: boolean
+    teamIntake?: boolean
     usdRateLookup?: (currency: CurrencyCode) => number | null
   } = {},
 ): { submission: ParsedIntakeSubmission } | { error: string } {
@@ -97,7 +100,14 @@ export function parseIntakeSubmission(
 
   const preset = MODULE_PRESETS[moduleKey]
   const rawAnswers = (raw.answers && typeof raw.answers === 'object' ? raw.answers : raw) as Record<string, unknown>
-  const answers: Record<string, string> = {}
+  const answers: Record<string, AnswerValue> = {}
+
+  const useTeamIntake = options.teamIntake ?? preset.features.teamIntake
+  if (useTeamIntake) {
+    const teamRes = parseTeamParticipation(rawAnswers)
+    if ('error' in teamRes) return teamRes
+    Object.assign(answers, teamRes.fields)
+  }
 
   for (const field of preset.fields) {
     const max = field.maxLength ?? 4000
@@ -126,13 +136,9 @@ export function parseIntakeSubmission(
 
   const customQuestions = options.customQuestions ?? []
   const rawCustom = (raw.customAnswers && typeof raw.customAnswers === 'object' ? raw.customAnswers : {}) as Record<string, unknown>
-  const customAnswers: Record<string, string> = {}
-  for (const q of customQuestions) {
-    const max = q.kind === 'long' ? 4000 : 400
-    const val = cleanText(rawCustom[q.id], max)
-    if (!val && q.required) return { error: `Please answer: ${q.label}` }
-    if (val) customAnswers[q.id] = val
-  }
+  const customRes = parseCustomAnswers(customQuestions, rawCustom)
+  if ('error' in customRes) return customRes
+  const customAnswers = customRes.customAnswers
 
   const termsCount = options.termsCount ?? 0
   if (termsCount > 0) {
@@ -152,7 +158,8 @@ export function parseIntakeSubmission(
     quote = { amount, currency, usdRateAtSubmit }
   }
 
-  const organisation = answers.organisation || answers.vendor_name || answers.team_name || null
+  const firstString = (v: AnswerValue | undefined) => (typeof v === 'string' && v ? v : null)
+  const organisation = firstString(answers.organisation) || firstString(answers.team_name) || firstString(answers.vendor_name) || null
 
   return {
     submission: {

@@ -1,16 +1,16 @@
 import { parseBudgetInput, type BudgetConfig, EMPTY_BUDGET } from './budget'
 import { isIntakeModuleKey, type IntakeModuleKey } from './modules'
+import {
+  MAX_CUSTOM_QUESTIONS,
+  MAX_QUESTION_OPTIONS,
+  parseCustomQuestions,
+  type CustomQuestion,
+  type CustomQuestionKind,
+} from './questions'
 
+export { MAX_CUSTOM_QUESTIONS, MAX_QUESTION_OPTIONS, type CustomQuestion, type CustomQuestionKind }
 export const MAX_OUTCOMES = 10
-export const MAX_CUSTOM_QUESTIONS = 5
 export const MAX_TERMS_POINTS = 8
-
-export interface CustomQuestion {
-  id: string
-  label: string
-  kind: 'short' | 'long'
-  required: boolean
-}
 
 export interface OpportunityRecord {
   id: string
@@ -128,26 +128,6 @@ function parseLines(raw: unknown, maxItems: number, maxLen: number): string[] {
     .slice(0, maxItems)
 }
 
-function parseQuestions(raw: unknown): CustomQuestion[] {
-  if (!Array.isArray(raw)) return []
-  const out: CustomQuestion[] = []
-  for (let i = 0; i < raw.length && out.length < MAX_CUSTOM_QUESTIONS; i++) {
-    const item = raw[i]
-    if (!item || typeof item !== 'object') continue
-    const rec = item as Record<string, unknown>
-    const label = clean(rec.label, 200)
-    if (!label) continue
-    const idRaw = clean(rec.id, 40).replace(/[^a-z0-9_]/gi, '')
-    out.push({
-      id: idRaw || `q_${i + 1}`,
-      label,
-      kind: rec.kind === 'long' ? 'long' : 'short',
-      required: rec.required === true,
-    })
-  }
-  return out
-}
-
 export function parseOpportunityInput(
   raw: unknown,
 ): { data: ParsedOpportunityInput } | { error: string } {
@@ -200,6 +180,9 @@ export function parseOpportunityInput(
     }
   }
 
+  const questionsRes = parseCustomQuestions(input.customQuestions)
+  if ('error' in questionsRes) return questionsRes
+
   return {
     data: {
       module_key: input.moduleKey,
@@ -212,7 +195,7 @@ export function parseOpportunityInput(
       timeline: clean(input.timeline, 160) || null,
       expected_outcomes: parseLines(input.expectedOutcomes, MAX_OUTCOMES, 240),
       budget_json: budgetRes.budget,
-      custom_questions: parseQuestions(input.customQuestions),
+      custom_questions: questionsRes.questions,
       terms_points: parseLines(input.termsPoints, MAX_TERMS_POINTS, 300),
       capacity,
       closes_at: closesAt,
