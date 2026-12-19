@@ -59,14 +59,14 @@ export default function ModulesClient({
         .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
         .mod-card { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
         .mod-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .mod-title { font-family: var(--font-exo2); font-size: 18px; font-weight: 700; color: var(--white); }
-        .mod-badge { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
-        .mod-badge.on { color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
-        .mod-badge.off { color: var(--grey-mid); border-color: rgba(255,255,255,0.16); }
-        .mod-desc { font-size: 13px; color: var(--grey-mid); line-height: 1.55; }
-        .mod-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--off-white); padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .mod-title { font-family: var(--font-exo2); font-size: 16px; font-weight: 700; color: var(--white); }
+        .dash-badge { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border: 1px solid; }
+        .dash-badge.on { color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
+        .dash-badge.off { color: var(--grey-mid); border-color: rgba(255,255,255,0.16); }
+        .mod-desc { font-family: var(--font-dm); font-size: 14px; color: var(--grey-mid); line-height: 1.6; }
+        .mod-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: var(--font-dm); font-size: 14px; color: var(--off-white); padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
         .mod-toggle { width: 18px; height: 18px; accent-color: var(--orange); cursor: pointer; }
-        .mod-alert { padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; border: 1px solid; }
+        .mod-alert { padding: 10px 14px; margin-bottom: 16px; font-family: var(--font-dm); font-size: 13px; border: 1px solid; }
         .mod-alert.ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
         .mod-alert.error { color: var(--error); border-color: color-mix(in srgb, var(--error) 30%, transparent); }
         .mod-alert.warn { color: var(--warning); border-color: color-mix(in srgb, var(--gold) 30%, transparent); }
@@ -85,13 +85,13 @@ export default function ModulesClient({
             <div key={mod.key} className="mod-card">
               <div className="mod-head">
                 <span className="mod-title">{mod.plural_label}</span>
-                <span className={`mod-badge ${mod.is_enabled ? 'on' : 'off'}`}>
+                <span className={`dash-badge ${mod.is_enabled ? 'on' : 'off'}`}>
                   {mod.is_enabled ? 'Enabled' : 'Off'}
                 </span>
               </div>
               <div className="mod-desc">{mod.description}</div>
               {mod.key === 'jobs' && (
-                <div style={{ fontSize: 11.5, color: 'var(--grey-mid)', lineHeight: 1.5 }}>
+                <div style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--grey-mid)', lineHeight: 1.55 }}>
                   Individual roles stay managed in Content &gt; Roles. Turning Jobs off hides it in the dashboard menu without closing active Careers roles.
                 </div>
               )}

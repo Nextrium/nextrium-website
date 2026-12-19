@@ -5,6 +5,7 @@ import SectionTag from '@/components/shared/SectionTag'
 import ApplyHubClient from '@/components/apply/ApplyHubClient'
 import { isIntakeModuleKey } from '@nextrium/applications-core/modules'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
+import { createClient } from '@nextrium/supabase/server'
 import { getOpenOpportunities, getPublicModule } from '@/lib/applicationsStore'
 
 export const dynamic = 'force-dynamic'
@@ -25,28 +26,54 @@ export default async function ApplyByTypePage({ params }: Props) {
   const active = await getPublicModule(type)
   if (!active) notFound()
 
-  const [{ modules, opportunities }, rates] = await Promise.all([
+  const supabase = await createClient()
+  const [{ modules, opportunities }, rates, jobsRes] = await Promise.all([
     getOpenOpportunities(type),
     getLiveUsdRates(),
+    supabase
+      .from('roles')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_active', true)
+      .or(`closes_at.is.null,closes_at.gt.${new Date().toISOString()}`),
   ])
 
   return (
     <>
+      <style>{`
+        .apply-hero { background: var(--navy-deep); padding-top: calc(var(--nav-height) + 80px); padding-bottom: 80px; position: relative; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .apply-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 60% at 90% 10%, color-mix(in srgb, var(--orange) 9%, transparent) 0%, transparent 55%), radial-gradient(ellipse 40% 50% at 5% 90%, color-mix(in srgb, var(--teal) 6%, transparent) 0%, transparent 50%); }
+        .apply-hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 72px 72px; }
+        .apply-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
+        .apply-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(48px, 8vw, 88px); line-height: 0.95; letter-spacing: -2.5px; color: var(--white); margin-bottom: 0; }
+        .apply-headline em { font-style: normal; color: var(--orange); }
+        .apply-hero-desc { font-family: var(--font-dm); font-weight: 300; font-size: clamp(15px, 1.6vw, 18px); color: var(--grey-mid); line-height: 1.75; padding-bottom: 8px; }
+        .apply-section { background: var(--navy-deep); padding: 80px 0; min-height: 45vh; }
+        @media (max-width: 900px) { .apply-hero-inner { grid-template-columns: 1fr; gap: 32px; } }
+      `}</style>
       <Navbar />
-      <section style={{ background: 'var(--navy-deep)', paddingTop: 'calc(var(--nav-height) + 72px)', paddingBottom: 80, minHeight: '80vh' }}>
+      <section className="apply-hero">
+        <div className="apply-hero-glow" />
+        <div className="apply-hero-grid" />
         <div className="container">
-          <SectionTag label={active.plural_label} />
-          <h1 style={{ fontFamily: 'var(--font-exo2)', fontWeight: 900, fontSize: 'clamp(36px, 5vw, 64px)', lineHeight: 1, letterSpacing: '-2px', color: 'var(--white)', marginBottom: 16 }}>
-            {active.plural_label}.
-          </h1>
-          <p style={{ fontSize: 16, color: 'var(--grey-mid)', maxWidth: 620, lineHeight: 1.7, marginBottom: 40 }}>
-            {active.description}
-          </p>
+          <div className="apply-hero-inner">
+            <div>
+              <SectionTag label="Open opportunities" />
+              <h1 className="apply-headline">
+                {active.plural_label}<em>.</em>
+              </h1>
+            </div>
+            <p className="apply-hero-desc">{active.description}</p>
+          </div>
+        </div>
+      </section>
+      <section className="apply-section">
+        <div className="container">
           <ApplyHubClient
             modules={modules}
             opportunities={opportunities}
             rates={rates}
             activeModule={type}
+            openJobsCount={jobsRes.count ?? 0}
           />
         </div>
       </section>

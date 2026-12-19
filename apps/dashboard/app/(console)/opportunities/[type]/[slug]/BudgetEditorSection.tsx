@@ -21,14 +21,14 @@ export default function BudgetEditorSection({ value, onChange }: Props) {
   const showMax = value.mode === 'range' || value.mode === 'custom'
 
   return (
-    <div className="oe-panel">
-      <div className="oe-panel-title">Budget &amp; currency</div>
+    <div className="editor-panel">
+      <div className="editor-panel-title">Budget &amp; currency</div>
 
-      <div className="oe-field">
-        <label className="oe-label" htmlFor="oe-budget-mode">Pricing option</label>
+      <div className="editor-field">
+        <label className="editor-label" htmlFor="oe-budget-mode">Pricing option</label>
         <select
           id="oe-budget-mode"
-          className="oe-select"
+          className="editor-select"
           value={value.mode}
           onChange={(e) => onChange({ ...value, mode: e.target.value as BudgetMode })}
         >
@@ -39,13 +39,13 @@ export default function BudgetEditorSection({ value, onChange }: Props) {
       </div>
 
       {value.mode !== 'none' && (
-        <div className="oe-field">
-          <label className="oe-label" htmlFor="oe-budget-label">
+        <div className="editor-field">
+          <label className="editor-label" htmlFor="oe-budget-label">
             Label {value.mode === 'custom' ? '(required)' : '(optional)'}
           </label>
           <input
             id="oe-budget-label"
-            className="oe-input"
+            className="editor-input"
             maxLength={80}
             value={value.label ?? ''}
             onChange={(e) => onChange({ ...value, label: e.target.value || null })}
@@ -55,11 +55,11 @@ export default function BudgetEditorSection({ value, onChange }: Props) {
       )}
 
       {showCurrency && (
-        <div className="oe-field">
-          <label className="oe-label" htmlFor="oe-budget-currency">Base currency</label>
+        <div className="editor-field">
+          <label className="editor-label" htmlFor="oe-budget-currency">Base currency</label>
           <select
             id="oe-budget-currency"
-            className="oe-select"
+            className="editor-select"
             value={value.currency}
             onChange={(e) => onChange({ ...value, currency: e.target.value as CurrencyCode })}
           >
@@ -69,18 +69,18 @@ export default function BudgetEditorSection({ value, onChange }: Props) {
               </option>
             ))}
           </select>
-          <span className="oe-hint">Visitors can convert this live between USD, NGN, USDT, USDC, ADA, BTC, ETH, and SOL.</span>
+          <span className="editor-hint">Visitors can convert this live between USD, NGN, USDT, USDC, ADA, BTC, ETH, and SOL.</span>
         </div>
       )}
 
       {showMin && (
-        <div className="oe-field">
-          <label className="oe-label" htmlFor="oe-budget-min">
+        <div className="editor-field">
+          <label className="editor-label" htmlFor="oe-budget-min">
             {value.mode === 'fixed' ? 'Amount' : 'Minimum amount'}
           </label>
           <input
             id="oe-budget-min"
-            className="oe-input"
+            className="editor-input"
             type="number"
             min="0"
             step="any"
@@ -92,13 +92,13 @@ export default function BudgetEditorSection({ value, onChange }: Props) {
       )}
 
       {showMax && (
-        <div className="oe-field">
-          <label className="oe-label" htmlFor="oe-budget-max">
+        <div className="editor-field">
+          <label className="editor-label" htmlFor="oe-budget-max">
             Maximum amount {value.mode === 'custom' ? '(optional)' : ''}
           </label>
           <input
             id="oe-budget-max"
-            className="oe-input"
+            className="editor-input"
             type="number"
             min="0"
             step="any"
@@ -117,7 +117,7 @@ export default function BudgetEditorSection({ value, onChange }: Props) {
             onChange={(e) => onChange({ ...value, allowApplicantQuote: e.target.checked })}
             style={{ marginTop: 3, accentColor: 'var(--orange)' }}
           />
-          <span className="oe-hint" style={{ color: 'var(--off-white)' }}>
+          <span className="editor-hint" style={{ color: 'var(--off-white)' }}>
             Allow applicants to propose their own quote and currency
           </span>
         </label>

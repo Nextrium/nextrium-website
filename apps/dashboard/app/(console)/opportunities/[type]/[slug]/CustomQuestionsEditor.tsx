@@ -22,15 +22,15 @@ export default function CustomQuestionsEditor({ questions, onChange }: Props) {
   }
 
   return (
-    <div className="oe-panel">
-      <div className="oe-panel-title">Extra questions (optional, up to {MAX_CUSTOM_QUESTIONS})</div>
-      <span className="oe-hint">Add specific questions for this call without changing code.</span>
+    <div className="editor-panel">
+      <div className="editor-panel-title">Extra questions (optional, up to {MAX_CUSTOM_QUESTIONS})</div>
+      <span className="editor-hint">Add specific questions for this call without changing code.</span>
 
       {questions.map((q, i) => (
         <div key={q.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
           <input
             aria-label={`Custom question ${i + 1}`}
-            className="oe-input"
+            className="editor-input"
             maxLength={200}
             value={q.label}
             onChange={(e) => update(i, { label: e.target.value })}
@@ -39,15 +39,15 @@ export default function CustomQuestionsEditor({ questions, onChange }: Props) {
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <select
               aria-label={`Answer length for question ${i + 1}`}
-              className="oe-select"
-              style={{ width: 'auto', flex: '0 0 150px' }}
+              className="editor-select"
+              style={{ width: 'auto', flex: '0 0 160px' }}
               value={q.kind}
               onChange={(e) => update(i, { kind: e.target.value === 'long' ? 'long' : 'short' })}
             >
               <option value="short">Short answer</option>
               <option value="long">Paragraph</option>
             </select>
-            <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--off-white)', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontFamily: 'var(--font-dm)', fontSize: 13, color: 'var(--off-white)', cursor: 'pointer' }}>
               <input
                 type="checkbox"
                 checked={q.required}
@@ -58,7 +58,7 @@ export default function CustomQuestionsEditor({ questions, onChange }: Props) {
             </label>
             <button
               type="button"
-              className="oe-btn ghost"
+              className="dash-edit-link"
               style={{ marginLeft: 'auto', padding: '6px 10px', minHeight: 34 }}
               onClick={() => remove(i)}
             >
@@ -69,7 +69,7 @@ export default function CustomQuestionsEditor({ questions, onChange }: Props) {
       ))}
 
       {questions.length < MAX_CUSTOM_QUESTIONS && (
-        <button type="button" className="oe-btn ghost" style={{ width: 'fit-content' }} onClick={add}>
+        <button type="button" className="dash-edit-link" style={{ width: 'fit-content' }} onClick={add}>
           + Add question
         </button>
       )}

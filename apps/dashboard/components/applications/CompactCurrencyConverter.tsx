@@ -21,10 +21,11 @@ export default function CompactCurrencyConverter({ budget, rates, dark = true }:
       flexWrap: 'wrap',
       alignItems: 'center',
       gap: 8,
-      fontSize: 12.5,
+      fontFamily: 'var(--font-dm)',
+      fontSize: 14,
       color: dark ? 'var(--white)' : 'var(--navy-deep)',
     }}>
-      <span style={{ fontWeight: 700, fontFamily: 'var(--font-exo2)', fontVariantNumeric: 'tabular-nums' }}>{summary.text}</span>
+      <span style={{ fontWeight: 700, fontFamily: 'var(--font-exo2)', fontSize: 15, fontVariantNumeric: 'tabular-nums' }}>{summary.text}</span>
       {hasNumeric && (
         <select
           aria-label="Convert budget currency"
@@ -37,8 +38,8 @@ export default function CompactCurrencyConverter({ budget, rates, dark = true }:
             color: dark ? 'var(--off-white)' : 'var(--navy-deep)',
             border: dark ? '1px solid rgba(255,255,255,0.16)' : '1px solid var(--grey-light)',
             fontFamily: 'var(--font-mono)',
-            fontSize: 10,
-            padding: '4px 6px',
+            fontSize: 11,
+            padding: '4px 8px',
             cursor: 'pointer',
           }}
         >
@@ -48,10 +49,10 @@ export default function CompactCurrencyConverter({ budget, rates, dark = true }:
         </select>
       )}
       {summary.isEstimate && (
-        <span style={{ fontSize: 10.5, color: dark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>Live estimate</span>
+        <span style={{ fontSize: 12, color: dark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>Live estimate</span>
       )}
       {summary.convertedUnavailable && (
-        <span style={{ fontSize: 10.5, color: 'var(--warning)' }}>Live rate unavailable</span>
+        <span style={{ fontSize: 12, color: 'var(--warning)' }}>Live rate unavailable</span>
       )}
     </div>
   )

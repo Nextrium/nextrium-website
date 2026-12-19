@@ -130,54 +130,56 @@ export default function IntakeInboxClient({
   return (
     <>
       <style>{`
-        .ii-layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+        .ii-layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; align-items: start; }
         .ii-card { background: var(--navy); border: 1px solid rgba(255,255,255,0.06); }
         .ii-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-        .ii-input, .ii-select, .ii-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.1); color: var(--white); font-size: 13px; padding: 8px 10px; }
-        .ii-input:focus-visible, .ii-select:focus-visible, .ii-textarea:focus-visible, .ii-btn:focus-visible, .ii-row:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
-        .ii-textarea { width: 100%; min-height: 82px; resize: vertical; }
-        .ii-row { width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid rgba(255,255,255,0.04); padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; color: var(--off-white); }
-        .ii-row.sel { background: color-mix(in srgb, var(--orange) 8%, transparent); border-left: 2px solid var(--orange); }
-        .ii-row:hover { background: rgba(255,255,255,0.03); }
-        .ii-badge { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 7px; border: 1px solid rgba(255,255,255,0.14); color: var(--grey-mid); white-space: nowrap; }
-        .ii-detail { padding: 18px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 24px; }
-        .ii-sec { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); margin-bottom: 6px; }
-        .ii-btn { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 12px; min-height: 36px; border: 1px solid rgba(255,255,255,0.14); background: none; color: var(--grey-mid); cursor: pointer; }
-        .ii-btn.primary { background: var(--orange); border-color: var(--orange); color: var(--white); }
-        .ii-btn.danger { border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); }
-        .ii-msg { padding: 8px 12px; font-size: 12px; border: 1px solid; }
+        .editor-input, .editor-select, .editor-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.1); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 8px 12px; }
+        .editor-input:focus-visible, .editor-select:focus-visible, .editor-textarea:focus-visible, .dash-edit-link:focus-visible, .dash-new-btn:focus-visible, .status-select-btn:focus-visible, .app-row:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
+        .editor-textarea { width: 100%; min-height: 88px; resize: vertical; }
+        .app-row { width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid rgba(255,255,255,0.04); padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--off-white); }
+        .app-row.sel { background: color-mix(in srgb, var(--orange) 8%, transparent); border-left: 2px solid var(--orange); }
+        .app-row:hover { background: rgba(255,255,255,0.03); }
+        .dash-badge { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border: 1px solid rgba(255,255,255,0.14); color: var(--grey-mid); white-space: nowrap; }
+        .ii-detail { padding: 20px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 24px; }
+        .detail-section-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-mid); margin-bottom: 6px; }
+        .dash-edit-link { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 12px; min-height: 36px; border: 1px solid rgba(255,255,255,0.14); background: none; color: var(--grey-mid); cursor: pointer; }
+        .dash-edit-link.danger { border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); }
+        .dash-new-btn { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 14px; min-height: 36px; border: 1px solid var(--orange); background: var(--orange); color: var(--white); cursor: pointer; }
+        .status-select-btn { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 12px; min-height: 36px; border: 1px solid rgba(255,255,255,0.14); background: none; color: var(--grey-mid); cursor: pointer; }
+        .status-select-btn.active { border-color: var(--orange); color: var(--white); }
+        .ii-msg { padding: 10px 12px; font-family: var(--font-dm); font-size: 13px; border: 1px solid; }
         .ii-msg.ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
         .ii-msg.error { color: var(--error); border-color: color-mix(in srgb, var(--error) 30%, transparent); }
-        .ii-link { color: var(--orange); word-break: break-all; font-size: 12.5px; }
+        .detail-email { color: var(--orange); word-break: break-all; font-family: var(--font-dm); font-size: 14px; }
         @media (max-width: 1100px) { .ii-layout { grid-template-columns: 1fr; } .ii-detail { position: static; } }
       `}</style>
       <div className="ii-layout">
         <div className="ii-card">
           <div className="ii-controls">
-            <input aria-label="Search submissions" className="ii-input" style={{ flex: 1, minWidth: 160 }} placeholder="Search name, email, listing…" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <select aria-label="Filter by stage" className="ii-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <input aria-label="Search submissions" className="editor-input" style={{ flex: 1, minWidth: 160 }} placeholder="Search name, email, listing…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <select aria-label="Filter by stage" className="editor-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="all">All active</option>
               {moduleConfig.statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
               <option value="archived">Archived</option>
             </select>
-            <select aria-label="Filter by listing" className="ii-select" value={oppFilter} onChange={(e) => setOppFilter(e.target.value)}>
+            <select aria-label="Filter by listing" className="editor-select" value={oppFilter} onChange={(e) => setOppFilter(e.target.value)}>
               <option value="">All listings</option>
               {opportunities.map((o) => <option key={o.slug} value={o.slug}>{o.title}</option>)}
             </select>
             {filtered.length > 0 && (
-              <button type="button" className="ii-btn" onClick={onExportCsv}>Export CSV</button>
+              <button type="button" className="dash-edit-link" onClick={onExportCsv}>Export CSV</button>
             )}
           </div>
           {filtered.length === 0 ? (
-            <div style={{ padding: 40, textAlign: 'center', color: 'var(--grey-mid)', fontSize: 13 }}>No submissions match these filters.</div>
+            <div className="detail-empty" style={{ padding: 48, textAlign: 'center' }}>No submissions match these filters.</div>
           ) : (
             filtered.map((row) => (
-              <button key={row.id} type="button" className={`ii-row${row.id === selectedId ? ' sel' : ''}`} onClick={() => selectRow(row)}>
+              <button key={row.id} type="button" className={`app-row${row.id === selectedId ? ' sel' : ''}`} onClick={() => selectRow(row)}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, color: 'var(--white)', fontSize: 13.5 }}>{row.applicant_name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--grey-mid)' }}>{row.opportunity_title}</div>
+                  <div className="app-name" style={{ fontWeight: 600 }}>{row.applicant_name}</div>
+                  <div className="app-role">{row.opportunity_title}</div>
                 </div>
-                <span className="ii-badge">{row.archived ? 'Archived' : row.status}</span>
+                <span className="dash-badge">{row.archived ? 'Archived' : row.status}</span>
               </button>
             ))
           )}

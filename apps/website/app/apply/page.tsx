@@ -27,16 +27,37 @@ export default async function ApplyHubPage() {
 
   return (
     <>
+      <style>{`
+        .apply-hero { background: var(--navy-deep); padding-top: calc(var(--nav-height) + 80px); padding-bottom: 80px; position: relative; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .apply-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 60% at 90% 10%, color-mix(in srgb, var(--orange) 9%, transparent) 0%, transparent 55%), radial-gradient(ellipse 40% 50% at 5% 90%, color-mix(in srgb, var(--teal) 6%, transparent) 0%, transparent 50%); }
+        .apply-hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 72px 72px; }
+        .apply-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
+        .apply-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(48px, 8vw, 88px); line-height: 0.95; letter-spacing: -2.5px; color: var(--white); margin-bottom: 0; }
+        .apply-headline em { font-style: normal; color: var(--orange); }
+        .apply-hero-desc { font-family: var(--font-dm); font-weight: 300; font-size: clamp(15px, 1.6vw, 18px); color: var(--grey-mid); line-height: 1.75; padding-bottom: 8px; }
+        .apply-section { background: var(--navy-deep); padding: 80px 0; min-height: 45vh; }
+        @media (max-width: 900px) { .apply-hero-inner { grid-template-columns: 1fr; gap: 32px; } }
+      `}</style>
       <Navbar />
-      <section style={{ background: 'var(--navy-deep)', paddingTop: 'calc(var(--nav-height) + 72px)', paddingBottom: 80, minHeight: '80vh' }}>
+      <section className="apply-hero">
+        <div className="apply-hero-glow" />
+        <div className="apply-hero-grid" />
         <div className="container">
-          <SectionTag label="Open opportunities" />
-          <h1 style={{ fontFamily: 'var(--font-exo2)', fontWeight: 900, fontSize: 'clamp(40px, 6vw, 72px)', lineHeight: 0.98, letterSpacing: '-2px', color: 'var(--white)', marginBottom: 18 }}>
-            Apply &amp; <em style={{ fontStyle: 'normal', color: 'var(--orange)' }}>participate.</em>
-          </h1>
-          <p style={{ fontSize: 16, color: 'var(--grey-mid)', maxWidth: 620, lineHeight: 1.7, marginBottom: 40 }}>
-            One place to discover every open event, contract, ambassador program, partnership, and product pilot currently running.
-          </p>
+          <div className="apply-hero-inner">
+            <div>
+              <SectionTag label="Open opportunities" />
+              <h1 className="apply-headline">
+                Apply &amp;<br /><em>participate.</em>
+              </h1>
+            </div>
+            <p className="apply-hero-desc">
+              One place to discover every open event, contract, ambassador program, partnership, and product pilot currently running.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section className="apply-section">
+        <div className="container">
           <ApplyHubClient
             modules={modules}
             opportunities={opportunities}

@@ -127,30 +127,30 @@ export default function RecurringScheduleEditor({ schedule, members, spawnedTask
         .rs-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
         .rs-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 24px; min-width: 0; }
         .rs-panel { background: var(--navy); border: 1px solid rgba(255,255,255,0.06); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-        .rs-title { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .rs-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-mid); padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
         .rs-field { display: flex; flex-direction: column; gap: 6px; }
-        .rs-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-mid); }
-        .rs-hint { font-size: 12px; color: var(--grey-mid); line-height: 1.5; }
-        .rs-input, .rs-select { background: var(--navy-mid, #0b1a2e); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 13px; padding: 10px 12px; outline: none; width: 100%; }
+        .rs-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-mid); }
+        .rs-hint { font-family: var(--font-dm); font-size: 12px; color: var(--grey-mid); line-height: 1.5; }
+        .rs-input, .rs-select { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; }
         .rs-input:focus, .rs-select:focus { border-color: var(--orange); }
-        .rs-btn { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 16px; background: var(--orange); border: 1px solid var(--orange); color: var(--white); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; }
+        .rs-btn { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 16px; background: var(--orange); border: 1px solid var(--orange); color: var(--white); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; }
         .rs-btn:disabled { opacity: 0.6; cursor: default; }
         .rs-btn.ghost { background: none; border-color: rgba(255,255,255,0.12); color: var(--grey-mid); }
         .rs-btn.danger { background: none; border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); }
-        .rs-kv { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--off-white); }
+        .rs-kv { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--font-dm); font-size: 14px; color: var(--off-white); }
         .rs-kv span:first-child { color: var(--grey-mid); }
-        .rs-alert { padding: 10px 14px; font-size: 12px; border: 1px solid; margin-bottom: 12px; }
+        .rs-alert { padding: 10px 14px; font-family: var(--font-dm); font-size: 13px; border: 1px solid; margin-bottom: 12px; }
         .rs-alert.error { background: color-mix(in srgb, var(--error) 8%, transparent); border-color: color-mix(in srgb, var(--error) 30%, transparent); color: var(--error); }
         .rs-alert.success { background: color-mix(in srgb, var(--success) 8%, transparent); border-color: color-mix(in srgb, var(--success) 30%, transparent); color: var(--success); }
         .rs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .rs-chip { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 10px; min-height: 36px; background: none; border: 1px solid rgba(255,255,255,0.12); color: var(--grey-mid); cursor: pointer; }
+        .rs-chip { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px; min-height: 36px; background: none; border: 1px solid rgba(255,255,255,0.12); color: var(--grey-mid); cursor: pointer; }
         .rs-chip.on { border-color: var(--orange); color: var(--orange); }
         .rs-link { color: var(--orange); text-decoration: none; }
         .rs-link:hover { text-decoration: underline; }
         .rs-table-wrap { overflow-x: auto; }
         .rs-table { width: 100%; border-collapse: collapse; }
-        .rs-table th { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
-        .rs-table td { padding: 10px; font-size: 13px; color: var(--off-white); border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .rs-table th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-mid); padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .rs-table td { padding: 12px; font-family: var(--font-dm); font-size: 14px; color: var(--off-white); border-bottom: 1px solid rgba(255,255,255,0.04); }
         .rs-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         @media (max-width: 1100px) { .rs-layout { grid-template-columns: 1fr; } .rs-side { position: static; } }
       `}</style>

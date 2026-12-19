@@ -69,10 +69,10 @@ export default function IntakeApplicationForm({ moduleConfig, opportunity }: Pro
     return (
       <div style={{ background: 'var(--navy)', border: '1px solid rgba(255,255,255,0.08)', padding: 40, textAlign: 'center' }}>
         <div style={{ fontSize: 28, color: 'var(--success)', marginBottom: 12 }}>✓</div>
-        <h3 style={{ fontFamily: 'var(--font-exo2)', fontSize: 24, fontWeight: 800, color: 'var(--white)', marginBottom: 10 }}>
+        <h3 style={{ fontFamily: 'var(--font-exo2)', fontSize: 28, fontWeight: 800, color: 'var(--white)', letterSpacing: '-0.5px', marginBottom: 12 }}>
           Application received.
         </h3>
-        <p style={{ fontSize: 14, color: 'var(--grey-mid)', lineHeight: 1.7 }}>
+        <p style={{ fontFamily: 'var(--font-dm)', fontSize: 15, color: 'var(--grey-mid)', lineHeight: 1.75 }}>
           Thank you for applying to {opportunity.title}. We will review your submission and follow up by email.
         </p>
       </div>
@@ -82,17 +82,17 @@ export default function IntakeApplicationForm({ moduleConfig, opportunity }: Pro
   return (
     <form className="if-form" onSubmit={handleSubmit}>
       <style>{`
-        .if-form { display: flex; flex-direction: column; gap: 16px; background: var(--navy); border: 1px solid rgba(255,255,255,0.08); padding: 32px; }
-        .if-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .if-group { display: flex; flex-direction: column; gap: 6px; }
-        .if-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-mid); }
-        .if-input, .if-select, .if-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.1); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 11px 13px; width: 100%; min-height: 42px; }
+        .if-form { display: flex; flex-direction: column; gap: 20px; background: var(--navy); border: 1px solid rgba(255,255,255,0.06); padding: 36px; }
+        .if-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .if-group { display: flex; flex-direction: column; gap: 8px; }
+        .if-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); }
+        .if-input, .if-select, .if-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.1); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 12px 16px; width: 100%; min-height: 44px; }
         .if-input:focus-visible, .if-select:focus-visible, .if-textarea:focus-visible, .if-submit:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-        .if-textarea { resize: vertical; min-height: 100px; }
-        .if-submit { background: var(--orange); border: 1px solid var(--orange); color: var(--white); font-family: var(--font-dm); font-size: 14px; font-weight: 500; padding: 14px 22px; min-height: 46px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .if-textarea { resize: vertical; min-height: 120px; }
+        .if-submit { background: var(--orange); border: 1px solid var(--orange); color: var(--white); font-family: var(--font-dm); font-size: 14px; font-weight: 400; padding: 16px 24px; min-height: 48px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background var(--transition-base); }
         .if-submit:hover:not(:disabled) { background: var(--orange-f); }
         .if-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-        .if-err { padding: 10px 14px; font-size: 12.5px; color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); background: color-mix(in srgb, var(--error) 8%, transparent); }
+        .if-err { padding: 12px 16px; font-family: var(--font-dm); font-size: 14px; color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); background: color-mix(in srgb, var(--error) 8%, transparent); }
         @media (max-width: 640px) { .if-row { grid-template-columns: 1fr; } .if-form { padding: 20px; } }
       `}</style>
       {status === 'error' && <div className="if-err" role="alert">{error}</div>}
@@ -155,7 +155,7 @@ export default function IntakeApplicationForm({ moduleConfig, opportunity }: Pro
       )}
 
       {terms.map((point, i) => (
-        <label key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', fontSize: 13, color: 'var(--off-white)', lineHeight: 1.55 }}>
+        <label key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', fontFamily: 'var(--font-dm)', fontSize: 14, color: 'var(--off-white)', lineHeight: 1.6 }}>
           <input type="checkbox" required checked={checkedTerms[i] ?? false} onChange={(e) => setCheckedTerms(checkedTerms.map((v, j) => (j === i ? e.target.checked : v)))} style={{ marginTop: 3, accentColor: 'var(--orange)' }} />
           <span>{point}</span>
         </label>

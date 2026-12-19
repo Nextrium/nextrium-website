@@ -99,7 +99,7 @@ export default function ApplicationsNavGroup({ role, modules, isOpen, onToggle }
                         key={sub.value}
                         href={href}
                         className={`sidebar-subitem ${subActive ? 'active' : ''}`}
-                        style={{ paddingLeft: '58px', fontSize: '11.5px' }}
+                        style={{ paddingLeft: '58px' }}
                         onClick={(e) => {
                           if (pathname !== '/applications') return
                           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return

@@ -32,24 +32,31 @@ export default function ApplyHubClient({
   return (
     <>
       <style>{`
-        .apply-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 36px; }
-        .apply-tab { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; padding: 10px 16px; min-height: 40px; display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,0.12); color: var(--grey-mid); text-decoration: none; }
-        .apply-tab:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+        .apply-tabs { display: flex; align-items: center; gap: 2px; margin-bottom: 48px; flex-wrap: wrap; }
+        .apply-tab { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; padding: 10px 18px; min-height: 40px; display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,0.1); color: var(--grey-mid); text-decoration: none; transition: color var(--transition-base), border-color var(--transition-base), background var(--transition-base); }
+        .apply-tab:hover { color: var(--white); border-color: rgba(255,255,255,0.25); }
         .apply-tab.active { background: var(--orange); border-color: var(--orange); color: var(--white); }
-        .apply-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1px; background: rgba(255,255,255,0.06); }
-        .apply-card { background: var(--navy); padding: 28px; display: flex; flex-direction: column; gap: 14px; text-align: left; position: relative; transition: background 0.15s ease; }
+        .apply-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: rgba(255,255,255,0.06); }
+        .apply-card { background: var(--navy); padding: 40px 32px 32px; display: flex; flex-direction: column; gap: 16px; text-align: left; position: relative; transition: background var(--transition-base); }
+        .apply-card::before, .apply-card::after { content: ''; position: absolute; width: 12px; height: 12px; border-color: transparent; border-style: solid; transition: border-color var(--transition-slow); pointer-events: none; }
+        .apply-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .apply-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
         .apply-card:hover { background: var(--navy-mid); }
+        .apply-card:hover::before, .apply-card:hover::after { border-color: var(--orange); }
         .apply-card-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--navy-mid); }
         .apply-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .apply-badge { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 8px; color: var(--orange); border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent); }
-        .apply-close { font-family: var(--font-mono); font-size: 9px; color: var(--grey-mid); }
-        .apply-card-trigger { background: none; border: none; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+        .apply-badge { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; color: var(--orange); border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent); }
+        .apply-close { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; color: var(--grey-mid); }
+        .apply-card-trigger { background: none; border: none; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 12px; flex: 1; }
         .apply-card-trigger:focus-visible, .apply-card-action:focus-visible, .apply-tab:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-        .apply-card-title { font-family: var(--font-exo2); font-size: 20px; font-weight: 700; color: var(--white); letter-spacing: -0.3px; line-height: 1.25; }
-        .apply-card-sum { font-size: 13.5px; color: var(--grey-mid); line-height: 1.6; margin: 0; }
-        .apply-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-mid); }
+        .apply-card-title { font-family: var(--font-exo2); font-size: 22px; font-weight: 700; color: var(--white); letter-spacing: -0.3px; line-height: 1.2; }
+        .apply-card-sum { font-family: var(--font-dm); font-size: 14px; color: var(--grey-mid); line-height: 1.7; margin: 0; }
+        .apply-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); }
         .apply-card-action { background: none; border: none; padding: 4px 0; cursor: pointer; font-family: inherit; font-size: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--orange); }
-        .apply-empty { padding: 56px 24px; background: var(--navy); border: 1px solid rgba(255,255,255,0.06); text-align: center; color: var(--grey-mid); font-size: 14px; }
+        .apply-empty { padding: 80px 40px; background: var(--navy); border: 1px solid rgba(255,255,255,0.06); text-align: center; }
+        .apply-empty-title { font-family: var(--font-exo2); font-weight: 700; font-size: 22px; color: var(--white); margin-bottom: 12px; }
+        .apply-empty-sub { font-family: var(--font-dm); font-size: 14px; color: var(--grey-mid); line-height: 1.7; }
+        @media (max-width: 600px) { .apply-tab { padding: 8px 14px; font-size: 8px; } .apply-empty { padding: 56px 24px; } }
       `}</style>
 
       <div className="apply-tabs">
@@ -68,7 +75,10 @@ export default function ApplyHubClient({
 
       {visible.length === 0 ? (
         <div className="apply-empty">
-          No open opportunities in this category right now. Check back soon or explore <Link href="/careers" style={{ color: 'var(--orange)' }}>open roles on Careers →</Link>
+          <div className="apply-empty-title">No open opportunities right now.</div>
+          <p className="apply-empty-sub">
+            Check back soon or explore <Link href="/careers" style={{ color: 'var(--orange)' }}>open roles on Careers →</Link>
+          </p>
         </div>
       ) : (
         <div className="apply-grid">

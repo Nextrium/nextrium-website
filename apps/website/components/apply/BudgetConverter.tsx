@@ -56,7 +56,7 @@ export default function BudgetConverter({ budget, rates: initialRates, surface =
       <span style={{
         fontFamily: 'var(--font-exo2)',
         fontWeight: 700,
-        fontSize: compact ? 13.5 : 17,
+        fontSize: compact ? 14 : 18,
         fontVariantNumeric: 'tabular-nums',
         color: isDark ? 'var(--white)' : 'var(--navy-deep)',
         letterSpacing: '-0.2px',
@@ -90,15 +90,15 @@ export default function BudgetConverter({ budget, rates: initialRates, surface =
       )}
 
       {!compact && refreshing && (
-        <span style={{ fontSize: 11, color: 'var(--grey-mid)' }}>Updating rate…</span>
+        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--grey-mid)' }}>Updating rate…</span>
       )}
       {!compact && !refreshing && summary.isEstimate && (
-        <span style={{ fontSize: 11, color: isDark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>
+        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: isDark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>
           Live estimate · base {budget.currency}
         </span>
       )}
       {!compact && !refreshing && summary.convertedUnavailable && (
-        <span style={{ fontSize: 11, color: 'var(--warning)' }}>
+        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--warning)' }}>
           Live conversion unavailable right now
         </span>
       )}
