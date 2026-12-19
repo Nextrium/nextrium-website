@@ -9,6 +9,7 @@ import { isIntakeModuleKey } from '@nextrium/applications-core/modules'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
 import { formatClosingDate, isOpportunityOpen } from '@nextrium/applications-core/opportunity'
 import { sanitizeBrief } from '@nextrium/contributions-core/sanitize'
+import { normalizeBriefHtml } from '@nextrium/utils/markdown'
 import { getPublicOpportunity } from '@/lib/applicationsStore'
 
 export const dynamic = 'force-dynamic'
@@ -59,7 +60,27 @@ export default async function OpportunityDetailPage({ params }: Props) {
         .od-body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
         .od-desc-title { font-family: var(--font-exo2); font-weight: 800; font-size: clamp(24px, 3vw, 36px); color: var(--navy-deep); letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 24px; }
         .od-brief { font-family: var(--font-dm); color: var(--grey-dark); font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
-        .od-brief a { color: var(--orange); }
+        .od-brief > *:first-child { margin-top: 0; }
+        .od-brief h1, .od-brief h2, .od-brief h3, .od-brief h4 { font-family: var(--font-exo2); font-weight: 700; color: var(--navy-deep); line-height: 1.25; margin-top: 1.6em; margin-bottom: 0.6em; }
+        .od-brief h1 { font-size: 28px; }
+        .od-brief h2 { font-size: 22px; }
+        .od-brief h3 { font-size: 18px; }
+        .od-brief h4 { font-size: 16px; }
+        .od-brief p { margin-bottom: 1.15em; }
+        .od-brief strong { color: var(--navy-deep); font-weight: 600; }
+        .od-brief ul { list-style: disc; padding-left: 22px; margin: 0 0 1.25em; }
+        .od-brief ol { list-style: decimal; padding-left: 22px; margin: 0 0 1.25em; }
+        .od-brief li { margin-bottom: 0.45em; }
+        .od-brief li ul, .od-brief li ol { margin-top: 0.4em; margin-bottom: 0.25em; }
+        .od-brief blockquote { border-left: 3px solid var(--orange); padding-left: 16px; color: var(--grey-mid); font-style: italic; margin: 1.4em 0; }
+        .od-brief code { font-family: var(--font-mono); font-size: 13px; background: color-mix(in srgb, var(--navy-deep) 8%, transparent); padding: 2px 6px; border-radius: 2px; }
+        .od-brief pre { background: var(--navy-deep); color: var(--off-white); padding: 16px 20px; overflow-x: auto; margin: 1.25em 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; }
+        .od-brief pre code { background: none; padding: 0; color: inherit; }
+        .od-brief hr { border: none; border-top: 1px solid var(--grey-light); margin: 2em 0; }
+        .od-brief a { color: var(--orange); text-decoration: underline; }
+        .od-brief table { border-collapse: collapse; width: 100%; margin: 1.5em 0; }
+        .od-brief th, .od-brief td { border: 1px solid var(--grey-light); padding: 8px 12px; font-size: 14px; text-align: left; }
+        .od-brief th { background: var(--navy-deep); color: var(--white); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
         .od-card { background: var(--white); border: 1px solid var(--grey-light); padding: 28px; display: flex; flex-direction: column; gap: 16px; }
         .od-card-title { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); padding-bottom: 12px; border-bottom: 1px solid var(--grey-light); }
         .od-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
@@ -105,7 +126,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
             <div>
               <SectionTag label="Brief" />
               <h2 className="od-desc-title">Details &amp; scope.</h2>
-              <div className="od-brief" dangerouslySetInnerHTML={{ __html: sanitizeBrief(opportunity.description) }} />
+              <div className="od-brief" dangerouslySetInnerHTML={{ __html: sanitizeBrief(normalizeBriefHtml(opportunity.description)) }} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               {hasBudget && (

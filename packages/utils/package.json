@@ -3,14 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
+    "./markdown": "./src/markdown.ts",
     "./normalizeUrl": "./src/normalizeUrl.ts",
     "./safeNext": "./src/safeNext.ts"
   },
   "scripts": {
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.8.3"
   }
 }
