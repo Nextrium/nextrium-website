@@ -13,6 +13,7 @@ const RESOURCE_LINKS = [
   { label: 'Events',    href: '/events'    },
   { label: 'Blog',      href: '/blog'      },
   { label: 'Research',  href: '/research'  },
+  { label: 'Apply',     href: '/apply'     },
   { label: 'Careers',   href: '/careers'   },
 ]
 

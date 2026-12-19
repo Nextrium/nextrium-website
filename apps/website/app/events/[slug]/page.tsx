@@ -6,6 +6,7 @@ import SectionTag from '@/components/shared/SectionTag'
 import CTABox from '@/components/ui/CTABox'
 import { createClient } from '@nextrium/supabase/server'
 import { normalizeUrl } from '@nextrium/utils/normalizeUrl'
+import { getLinkedOpportunity } from '@/lib/applicationsStore'
 import type { NTEvent } from '@nextrium/supabase/database'
 
 interface Props {
@@ -89,7 +90,10 @@ export default async function EventPage({ params }: Props) {
   const event = await getEvent(slug)
   if (!event) notFound()
 
-  const related    = await getRelatedEvents(slug, event.event_type)
+  const [related, linked] = await Promise.all([
+    getRelatedEvents(slug, event.event_type),
+    getLinkedOpportunity('event', event.slug),
+  ])
   const ss         = STATUS_STYLES[event.status]
   const embedUrl   = event.youtube_url ? getYoutubeEmbedUrl(event.youtube_url) : null
   const hasGallery = event.gallery && event.gallery.length > 0
@@ -273,6 +277,12 @@ export default async function EventPage({ params }: Props) {
                   </div>
                 </div>
               </div>
+
+              {linked && (
+                <Link href={`/apply/${linked.moduleKey}/${linked.slug}#apply-form`} className="event-register-btn">
+                  <span>Apply now</span><span>→</span>
+                </Link>
+              )}
 
               {event.registration_url && (
                 <a href={normalizeUrl(event.registration_url)} className="event-register-btn" target="_blank" rel="noopener noreferrer">

@@ -66,7 +66,7 @@ export function intakeStaffAlertEmail(
   const label = oneLine(input.moduleLabel)
   const name = oneLine(input.applicantName)
   return {
-    subject: `[${brand.styledName}] New ${label} application: ${name} — ${title}`,
+    subject: `[${brand.styledName}] New ${label} application: ${name} - ${title}`,
     html: `
       <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px;background:${C['--navy-deep']};color:${C['--off-white']};">
         <div style="border-bottom:2px solid ${C['--orange']};padding-bottom:16px;margin-bottom:24px;">

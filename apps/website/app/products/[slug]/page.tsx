@@ -7,6 +7,7 @@ import SectionTag from '@/components/shared/SectionTag'
 import CTABox from '@/components/ui/CTABox'
 import { createClient } from '@nextrium/supabase/server'
 import { normalizeUrl } from '@nextrium/utils/normalizeUrl'
+import { getLinkedOpportunity } from '@/lib/applicationsStore'
 import type { Product } from '@nextrium/supabase/database'
 
 interface Props {
@@ -51,9 +52,10 @@ const STATUS_LABELS: Record<Product['status'], string> = {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params
-  const [product, related] = await Promise.all([
+  const [product, related, linked] = await Promise.all([
     getProduct(slug),
     getRelatedProducts(slug),
+    getLinkedOpportunity('product', slug),
   ])
   if (!product) notFound()
 
@@ -128,6 +130,15 @@ export default async function ProductPage({ params }: Props) {
             <div className="product-hero-right">
               <p className="product-tagline">{product.tagline}</p>
               <div className="product-links">
+                {linked && (
+                  <Link
+                    href={`/apply/${linked.moduleKey}/${linked.slug}#apply-form`}
+                    className="product-link-btn"
+                    style={{ background: 'var(--orange)', borderColor: 'var(--orange)' }}
+                  >
+                    <span>Apply for pilot / beta</span><span>→</span>
+                  </Link>
+                )}
                 {product.website_url && (
                   <a href={normalizeUrl(product.website_url)} className="product-link-btn" target="_blank" rel="noopener noreferrer">
                     <span>Visit website</span><span>↗</span>
