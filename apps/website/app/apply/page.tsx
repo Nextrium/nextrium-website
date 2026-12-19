@@ -6,14 +6,16 @@ import { brand } from '@nextrium/brand'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
 import { createClient } from '@nextrium/supabase/server'
 import { getOpenOpportunities } from '@/lib/applicationsStore'
+import { getApplyHubHero } from '@/lib/applyCopy'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
-  title: 'Apply',
-  description: `Explore open events, contracts, programs, partnerships, and pilots across ${brand.styledName}.`,
+  title: 'Opportunities',
+  description: getApplyHubHero(brand.styledName).description,
 }
 
 export default async function ApplyHubPage() {
+  const hero = getApplyHubHero(brand.styledName)
   const supabase = await createClient()
   const [{ modules, opportunities }, rates, jobsRes] = await Promise.all([
     getOpenOpportunities(),
@@ -45,14 +47,12 @@ export default async function ApplyHubPage() {
         <div className="container">
           <div className="apply-hero-inner">
             <div>
-              <SectionTag label="Open opportunities" />
+              <SectionTag label={hero.eyebrow} />
               <h1 className="apply-headline">
-                Apply &amp;<br /><em>participate.</em>
+                {hero.headlineLead}<br /><em>{hero.headlineAccent}</em>
               </h1>
             </div>
-            <p className="apply-hero-desc">
-              One place to discover every open event, contract, ambassador program, partnership, and product pilot currently running.
-            </p>
+            <p className="apply-hero-desc">{hero.description}</p>
           </div>
         </div>
       </section>

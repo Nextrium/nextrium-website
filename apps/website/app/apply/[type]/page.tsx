@@ -5,8 +5,10 @@ import SectionTag from '@/components/shared/SectionTag'
 import ApplyHubClient from '@/components/apply/ApplyHubClient'
 import { isIntakeModuleKey } from '@nextrium/applications-core/modules'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
+import { brand } from '@nextrium/brand'
 import { createClient } from '@nextrium/supabase/server'
 import { getOpenOpportunities, getPublicModule } from '@/lib/applicationsStore'
+import { getApplyModuleHero } from '@/lib/applyCopy'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +18,9 @@ interface Props {
 
 export async function generateMetadata({ params }: Props) {
   const { type } = await params
-  return { title: `${type.charAt(0).toUpperCase()}${type.slice(1)} applications` }
+  if (!isIntakeModuleKey(type)) return { title: 'Opportunities' }
+  const hero = getApplyModuleHero(type, brand.styledName)
+  return { title: `${hero.eyebrow} Opportunities`, description: hero.description }
 }
 
 export default async function ApplyByTypePage({ params }: Props) {
@@ -25,6 +29,7 @@ export default async function ApplyByTypePage({ params }: Props) {
 
   const active = await getPublicModule(type)
   if (!active) notFound()
+  const hero = getApplyModuleHero(type, brand.styledName)
 
   const supabase = await createClient()
   const [{ modules, opportunities }, rates, jobsRes] = await Promise.all([
@@ -57,12 +62,12 @@ export default async function ApplyByTypePage({ params }: Props) {
         <div className="container">
           <div className="apply-hero-inner">
             <div>
-              <SectionTag label="Open opportunities" />
+              <SectionTag label={hero.eyebrow} />
               <h1 className="apply-headline">
-                {active.plural_label}<em>.</em>
+                {hero.headlineLead}<br /><em>{hero.headlineAccent}</em>
               </h1>
             </div>
-            <p className="apply-hero-desc">{active.description}</p>
+            <p className="apply-hero-desc">{hero.description}</p>
           </div>
         </div>
       </section>
