@@ -5,10 +5,11 @@ import { markdownToHtml } from '@nextrium/utils/markdown'
 
 interface Props {
   onInsertHtml: (html: string) => void
+  onConvertCurrent: () => void
   onClose: () => void
 }
 
-export default function MarkdownPastePopover({ onInsertHtml, onClose }: Props) {
+export default function MarkdownPastePopover({ onInsertHtml, onConvertCurrent, onClose }: Props) {
   const [raw, setRaw] = useState('')
 
   function handleInsert() {
@@ -43,11 +44,20 @@ export default function MarkdownPastePopover({ onInsertHtml, onClose }: Props) {
         onChange={(e) => setRaw(e.target.value)}
         placeholder={'## Heading\n\n- **Bullet item** with https://example.com…'}
       />
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-        <button type="button" className="tbar-popover-cancel" onClick={onClose}>Cancel</button>
-        <button type="button" className="tbar-popover-btn" onClick={handleInsert} disabled={!raw.trim()}>
-          Insert formatted
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          className="tbar-popover-cancel"
+          onClick={() => { onConvertCurrent(); onClose() }}
+        >
+          Format existing text
         </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button" className="tbar-popover-cancel" onClick={onClose}>Cancel</button>
+          <button type="button" className="tbar-popover-btn" onClick={handleInsert} disabled={!raw.trim()}>
+            Insert formatted
+          </button>
+        </div>
       </div>
     </div>
   )

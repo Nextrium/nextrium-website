@@ -5,7 +5,16 @@
  */
 
 const SAFE_LINK_RE = /^(https?:\/\/|mailto:)/i
-const UNSAFE_HTML_TAG_RE = /<(?:h[1-6]|ul|ol|li|strong|b|em|i|blockquote|pre|code|table|hr|a)\b/i
+const STRUCTURED_HTML_RE = /<(?:h[1-6]|ul|ol|li|blockquote|table)\b/i
+
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  '#39': "'",
+  nbsp: ' ',
+}
 
 function escapeHtml(raw: string): string {
   return raw
@@ -28,8 +37,28 @@ function safeHref(raw: string): string | null {
   }
 }
 
+function formatEmphasis(text: string): string {
+  return text
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/~~([^~\n]+)~~/g, '<s>$1</s>')
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>')
+}
+
+function linkifyBareUrls(text: string): string {
+  return text.replace(/https?:\/\/[^\s<>")']+/g, (match) => {
+    let url = match
+    let trailing = ''
+    while (/[.,!?;:]$/.test(url)) {
+      trailing = url.slice(-1) + trailing
+      url = url.slice(0, -1)
+    }
+    const checked = safeHref(url.replace(/&amp;/g, '&'))
+    if (!checked) return match
+    return `<a href="${escapeHtml(checked)}">${url}</a>${trailing}`
+  })
+}
+
 function renderInlineSegment(escaped: string): string {
-  // Process markdown links [text](url) without catastrophic backtracking.
   let out = ''
   let i = 0
   while (i < escaped.length) {
@@ -59,39 +88,27 @@ function renderInlineSegment(escaped: string): string {
   return out
 }
 
-function formatEmphasis(text: string): string {
-  return text
-    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/~~([^~\n]+)~~/g, '<s>$1</s>')
-    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>')
-}
-
-function linkifyBareUrls(text: string): string {
-  return text.replace(/https?:\/\/[^\s<>")']+/g, (match) => {
-    let url = match
-    let trailing = ''
-    while (/[.,!?;:]$/.test(url)) {
-      trailing = url.slice(-1) + trailing
-      url = url.slice(0, -1)
-    }
-    const checked = safeHref(url.replace(/&amp;/g, '&'))
-    if (!checked) return match
-    return `<a href="${escapeHtml(checked)}">${url}</a>${trailing}`
-  })
-}
-
+/**
+ * Protects inline `code` spans with placeholders before running bold/link parsing
+ * so patterns like `**Homepage (`/`):**` stay bold with inline code inside.
+ */
 function renderInline(raw: string): string {
   const parts = raw.split('`')
   if (parts.length < 3) return renderInlineSegment(escapeHtml(raw))
-  let out = ''
+
+  const tokens: string[] = []
+  let assembled = ''
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 1 && i < parts.length - 1) {
-      out += `<code>${escapeHtml(parts[i])}</code>`
+      const idx = tokens.length
+      tokens.push(`<code>${escapeHtml(parts[i])}</code>`)
+      assembled += `\uE000CODE${idx}\uE001`
     } else {
-      out += renderInlineSegment(escapeHtml(parts[i]))
+      assembled += escapeHtml(parts[i])
     }
   }
-  return out
+  const formatted = renderInlineSegment(assembled)
+  return formatted.replace(/\uE000CODE(\d+)\uE001/g, (_, idx: string) => tokens[Number(idx)] ?? '')
 }
 
 /** Detects whether plain text contains recognizable Markdown structure. */
@@ -112,6 +129,10 @@ export function markdownToHtml(raw: string): string {
   const lines = raw.replace(/\r\n?/g, '\n').split('\n')
   const blocks: string[] = []
   let i = 0
+
+  const skipBlank = () => {
+    while (i < lines.length && !lines[i].trim()) i++
+  }
 
   while (i < lines.length) {
     const line = lines[i]
@@ -160,9 +181,15 @@ export function markdownToHtml(raw: string): string {
 
     if (/^\s*[-*+]\s+/.test(line)) {
       const items: string[] = []
-      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
-        items.push(`<li>${renderInline(lines[i].replace(/^\s*[-*+]\s+/, '').trim())}</li>`)
-        i++
+      while (i < lines.length) {
+        if (/^\s*[-*+]\s+/.test(lines[i])) {
+          items.push(`<li>${renderInline(lines[i].replace(/^\s*[-*+]\s+/, '').trim())}</li>`)
+          i++
+        } else if (!lines[i].trim() && i + 1 < lines.length && /^\s*[-*+]\s+/.test(lines[i + 1])) {
+          i++
+        } else {
+          break
+        }
       }
       blocks.push(`<ul>${items.join('')}</ul>`)
       continue
@@ -174,11 +201,24 @@ export function markdownToHtml(raw: string): string {
         const mainText = renderInline(lines[i].replace(/^\s*\d+\.\s+/, '').trim())
         i++
         const subItems: string[] = []
-        while (i < lines.length && /^\s{2,}[-*+]\s+/.test(lines[i])) {
-          subItems.push(`<li>${renderInline(lines[i].replace(/^\s*[-*+]\s+/, '').trim())}</li>`)
-          i++
+        while (i < lines.length) {
+          const probe = i
+          skipBlank()
+          if (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+            subItems.push(`<li>${renderInline(lines[i].replace(/^\s*[-*+]\s+/, '').trim())}</li>`)
+            i++
+          } else {
+            i = probe
+            break
+          }
         }
         items.push(subItems.length > 0 ? `<li>${mainText}<ul>${subItems.join('')}</ul></li>` : `<li>${mainText}</li>`)
+        const probeNext = i
+        skipBlank()
+        if (!(i < lines.length && /^\s*\d+\.\s+/.test(lines[i]))) {
+          i = probeNext
+          break
+        }
       }
       blocks.push(`<ol>${items.join('')}</ol>`)
       continue
@@ -204,26 +244,23 @@ export function markdownToHtml(raw: string): string {
   return blocks.join('\n')
 }
 
-const HTML_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  '#39': "'",
-  nbsp: ' ',
-}
-
-/** Extracts plain text lines from simple <p>/<br> wrappers without regex tag stripping. */
-function unwrapSimpleParagraphs(html: string): string {
+/**
+ * Extracts text lines from simple Tiptap paragraph/code wrappers without regex tag stripping,
+ * preserving inline <code> spans as backticks so Markdown normalization keeps them intact.
+ */
+function unwrapSimpleMarkup(html: string): string {
   let out = ''
   let i = 0
   while (i < html.length) {
     if (html[i] === '<') {
       const close = html.indexOf('>', i + 1)
       if (close === -1) break
-      const tag = html.slice(i + 1, close).trim().toLowerCase()
-      if (tag === '/p' || tag === 'br' || tag === 'br/' || tag === 'br /') {
+      const rawTag = html.slice(i + 1, close).trim().toLowerCase()
+      const tagName = rawTag.split(/\s+/)[0]
+      if (tagName === '/p' || tagName === '/div' || tagName === 'br' || tagName === 'br/') {
         out += '\n'
+      } else if (tagName === 'code' || tagName === '/code') {
+        out += '`'
       }
       i = close + 1
       continue
@@ -235,13 +272,13 @@ function unwrapSimpleParagraphs(html: string): string {
 }
 
 /**
- * Ensures briefs saved as raw Markdown or plain-pasted Markdown inside <p> tags
- * render as clean semantic HTML while leaving already formatted HTML untouched.
+ * Ensures briefs saved as raw Markdown or pasted into plain Tiptap <p>/<code> tags
+ * render as semantic HTML while leaving already structured rich HTML untouched.
  */
 export function normalizeBriefHtml(raw: string): string {
   const trimmed = raw.trim()
   if (!trimmed) return ''
-  if (UNSAFE_HTML_TAG_RE.test(trimmed)) return trimmed
-  const plain = trimmed.includes('<') ? unwrapSimpleParagraphs(trimmed) : trimmed
+  if (STRUCTURED_HTML_RE.test(trimmed)) return trimmed
+  const plain = trimmed.includes('<') ? unwrapSimpleMarkup(trimmed) : trimmed
   return looksLikeMarkdown(plain) ? markdownToHtml(plain) : trimmed
 }
