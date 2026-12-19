@@ -48,14 +48,15 @@ export default async function OpportunityDetailPage({ params }: Props) {
         .od-hero-content { position: relative; z-index: 1; }
         .od-back { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); text-decoration: none; transition: color var(--transition-base); margin-bottom: 40px; }
         .od-back:hover { color: var(--orange); }
-        .od-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
+        .od-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: end; min-width: 0; }
         .od-badge { display: inline-block; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; color: var(--orange); border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent); margin-bottom: 20px; }
         .od-title { font-family: var(--font-exo2); font-weight: var(--type-detail-weight); font-size: var(--type-detail-size); line-height: var(--type-detail-leading); letter-spacing: var(--type-detail-tracking); color: var(--white); }
-        .od-sum { font-family: var(--font-dm); font-weight: var(--type-sub-weight); font-size: var(--type-sub-size); color: var(--grey-mid); line-height: var(--type-sub-leading); margin-top: 20px; }
-        .od-meta { display: flex; flex-direction: column; padding-bottom: 8px; }
-        .od-meta-row { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: var(--font-dm); font-size: 14px; color: var(--off-white); }
+        .od-sum { font-family: var(--font-dm); font-weight: var(--type-sub-weight); font-size: var(--type-sub-size); color: var(--grey-mid); line-height: var(--type-sub-leading); margin-top: 20px; max-width: 68ch; }
+        .od-meta { display: flex; flex-direction: column; width: 100%; padding-bottom: 8px; }
+        .od-meta-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: var(--font-dm); font-size: 14px; color: var(--off-white); }
         .od-meta-row:first-child { border-top: 1px solid rgba(255,255,255,0.06); }
-        .od-meta-row span:first-child { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); padding-top: 2px; }
+        .od-meta-row span:first-child { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); flex-shrink: 0; }
+        .od-meta-row span:last-child { text-align: right; margin-left: auto; }
         .od-cover { width: 100%; max-height: 520px; object-fit: cover; display: block; margin-top: 48px; background: var(--navy-mid); }
         .od-body { background: var(--off-white); padding: var(--section-py) 0; }
         .od-body-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; min-width: 0; }
@@ -91,12 +92,11 @@ export default async function OpportunityDetailPage({ params }: Props) {
         .od-list li { display: flex; align-items: flex-start; gap: 10px; color: var(--grey-dark); font-family: var(--font-dm); font-size: 13.5px; line-height: 1.55; }
         .od-list li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); margin-top: 8px; flex-shrink: 0; }
         .od-apply { background: var(--navy-deep); padding: var(--section-py) 0; }
-        .od-apply-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .od-apply-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: center; }
         .od-apply-title { font-family: var(--font-exo2); font-weight: 800; font-size: clamp(28px, 3.5vw, 44px); color: var(--white); letter-spacing: -1px; line-height: 1.05; margin-bottom: 16px; }
         .od-apply-title em { font-style: normal; color: var(--orange); }
-        .od-apply-desc { font-family: var(--font-dm); font-size: 15px; color: var(--grey-mid); line-height: 1.75; }
+        .od-apply-desc { font-family: var(--font-dm); font-size: 15px; color: var(--grey-mid); line-height: 1.75; max-width: 60ch; }
         @media (max-width: 900px) { .od-grid, .od-body-grid, .od-apply-grid { grid-template-columns: 1fr; gap: 40px; } .od-sidebar { position: static; } }
-        @media (max-width: 600px) { .od-meta-row { grid-template-columns: 1fr; gap: 2px; } }
       `}</style>
       <Navbar />
       <section className="od-hero">

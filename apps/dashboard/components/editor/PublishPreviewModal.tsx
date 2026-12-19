@@ -70,15 +70,16 @@ export default function PublishPreviewModal({
         .pp-canvas.mobile { max-width: 390px; }
         .pp-hero { background: var(--navy-deep); padding: 40px 36px; border-bottom: 1px solid rgba(255,255,255,0.06); }
         .pp-canvas.mobile .pp-hero { padding: 28px 20px; }
-        .pp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr); gap: 36px; align-items: end; }
+        .pp-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: end; }
         .pp-canvas.mobile .pp-hero-grid { grid-template-columns: 1fr; gap: 24px; }
         .pp-badge { display: inline-block; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; color: var(--orange); border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent); margin-bottom: 14px; }
         .pp-title { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(26px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -1px; color: var(--white); margin: 0; }
         .pp-canvas.mobile .pp-title { font-size: 28px; }
         .pp-summary { font-family: var(--font-dm); font-size: 16px; color: var(--grey-mid); line-height: 1.7; margin: 14px 0 0; }
-        .pp-meta-row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-family: var(--font-dm); font-size: 13px; color: var(--off-white); }
+        .pp-meta-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-family: var(--font-dm); font-size: 13px; color: var(--off-white); }
         .pp-meta-row:first-child { border-top: 1px solid rgba(255,255,255,0.08); }
-        .pp-meta-row span:first-child { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey-mid); padding-top: 2px; }
+        .pp-meta-row span:first-child { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey-mid); flex-shrink: 0; }
+        .pp-meta-row span:last-child { text-align: right; margin-left: auto; }
         .pp-cover { width: 100%; max-height: 360px; object-fit: cover; display: block; margin-top: 28px; background: var(--navy-mid); }
         .pp-body { background: var(--off-white); padding: 40px 36px; }
         .pp-canvas.mobile .pp-body { padding: 28px 20px; }
