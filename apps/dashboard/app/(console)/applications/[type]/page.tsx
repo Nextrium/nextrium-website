@@ -3,7 +3,12 @@ import Header from '@/components/dashboard/Header'
 import { getVerifiedIdentity } from '@/lib/dashboard/getRole'
 import { canRoleAccessModule, isIntakeModuleKey } from '@nextrium/applications-core/modules'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
-import { loadIntakeSubmissions, loadModuleConfig, loadOpportunitiesByModule } from '@/lib/applications/store'
+import {
+  loadIntakeEmailHistory,
+  loadIntakeSubmissions,
+  loadModuleConfig,
+  loadOpportunitiesByModule,
+} from '@/lib/applications/store'
 import IntakeInboxClient from './IntakeInboxClient'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +36,7 @@ export default async function IntakeApplicationsPage({ params, searchParams }: P
     loadOpportunitiesByModule(type),
     getLiveUsdRates(),
   ])
+  const emailHistory = await loadIntakeEmailHistory(rows.map((r) => r.applicant_email))
   const { opportunity } = await searchParams
   const canDelete = me.role === 'admin' || me.role === 'moderator'
 
@@ -44,6 +50,7 @@ export default async function IntakeApplicationsPage({ params, searchParams }: P
         <IntakeInboxClient
           moduleConfig={moduleConfig}
           initialRows={rows}
+          initialEmailHistory={emailHistory}
           opportunities={opportunities.map((o) => ({ slug: o.slug, title: o.title, customQuestions: o.custom_questions ?? [] }))}
           initialOpportunity={opportunity ?? ''}
           rates={ratesPayload.rates}

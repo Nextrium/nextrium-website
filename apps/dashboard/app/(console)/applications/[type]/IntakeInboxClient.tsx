@@ -5,7 +5,9 @@ import type { UsdRatesMap } from '@nextrium/applications-core/budget'
 import { MODULE_PRESETS, type ApplicationModuleRecord, type IntakeModuleKey } from '@nextrium/applications-core/modules'
 import type { CustomQuestion } from '@nextrium/applications-core/opportunity'
 import type { IntakeApplication } from '@nextrium/supabase/database'
+import { brand } from '@nextrium/brand'
 import { buildIntakeCsv } from '@/lib/applications/intakeCsv'
+import type { IntakeEmailLogEntry } from '@/lib/applications/store'
 import IntakeDetailPanel from './IntakeDetailPanel'
 import { deleteIntakeApplication, saveIntakeNotes, setIntakeArchived, updateIntakeStatus } from './actions'
 
@@ -18,6 +20,7 @@ interface OppOption {
 interface Props {
   moduleConfig: ApplicationModuleRecord
   initialRows: IntakeApplication[]
+  initialEmailHistory: Record<string, IntakeEmailLogEntry[]>
   opportunities: OppOption[]
   initialOpportunity: string
   rates: UsdRatesMap
@@ -28,6 +31,7 @@ interface Props {
 export default function IntakeInboxClient({
   moduleConfig,
   initialRows,
+  initialEmailHistory,
   opportunities,
   initialOpportunity,
   rates,
@@ -37,6 +41,7 @@ export default function IntakeInboxClient({
   const moduleKey = moduleConfig.key as IntakeModuleKey
   const fieldLabels = useMemo(() => new Map(MODULE_PRESETS[moduleKey].fields.map((f) => [f.key, f.label])), [moduleKey])
   const [rows, setRows] = useState<IntakeApplication[]>(initialRows)
+  const [emailHistoryByEmail, setEmailHistoryByEmail] = useState<Record<string, IntakeEmailLogEntry[]>>(initialEmailHistory)
   const [selectedId, setSelectedId] = useState<string | null>(initialRows[0]?.id ?? null)
   const [statusFilter, setStatusFilter] = useState('all')
   const [oppFilter, setOppFilter] = useState(initialOpportunity)
@@ -66,14 +71,29 @@ export default function IntakeInboxClient({
     setFeedback(null)
   }
 
-  async function onStatus(status: string) {
+  async function onStatus(status: string, options?: { notifyApplicant?: boolean; note?: string }) {
     if (!selected) return
     setBusy('status'); setFeedback(null)
-    const res = await updateIntakeStatus(selected.id, status)
+    const res = await updateIntakeStatus(selected.id, status, options)
     setBusy(null)
     if (!res.ok) { setFeedback({ kind: 'error', text: res.error }); return }
     setRows((prev) => prev.map((r) => (r.id === selected.id ? { ...r, status: res.status, last_reviewed_by_email: res.reviewedBy } : r)))
-    setFeedback({ kind: 'ok', text: `Updated status to ${status}.` })
+    if (res.emailSent && res.sentSubject) {
+      const addr = selected.applicant_email.trim().toLowerCase()
+      const entry: IntakeEmailLogEntry = {
+        id: `local-${Date.now()}`,
+        subject: res.sentSubject,
+        senderEmail: brand.emails.operations,
+        sentBy: 'intake-decision',
+        createdAt: new Date().toISOString(),
+      }
+      setEmailHistoryByEmail((prev) => ({ ...prev, [addr]: [entry, ...(prev[addr] ?? [])] }))
+      setFeedback({ kind: 'ok', text: `Updated stage to ${status} and emailed applicant.` })
+    } else if (res.emailError) {
+      setFeedback({ kind: 'error', text: `Stage saved as ${status}, but email failed: ${res.emailError}` })
+    } else {
+      setFeedback({ kind: 'ok', text: `Updated stage to ${status}.` })
+    }
   }
 
   async function onSaveNotes() {
@@ -190,6 +210,7 @@ export default function IntakeInboxClient({
           selected={selected}
           fieldLabels={fieldLabels}
           questionLabel={questionLabel}
+          emailHistory={selected ? (emailHistoryByEmail[selected.applicant_email.trim().toLowerCase()] ?? []) : []}
           rates={rates}
           notesDraft={notesDraft}
           onNotesChange={setNotesDraft}

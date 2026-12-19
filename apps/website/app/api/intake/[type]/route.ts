@@ -6,7 +6,12 @@ import { formatMoney } from '@nextrium/applications-core/budget'
 import { isOpportunityOpen } from '@nextrium/applications-core/opportunity'
 import { checkAttachmentFile, parseIntakeSubmission, type AttachmentMeta } from '@nextrium/applications-core/intake'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
-import { intakeConfirmationEmail, intakeStaffAlertEmail } from '@nextrium/applications-core/emails'
+import {
+  intakeCapacityReachedEmail,
+  intakeConfirmationEmail,
+  intakeStaffAlertEmail,
+} from '@nextrium/applications-core/emails'
+import { sendDirectBrandedEmail } from '@nextrium/email/directSend'
 import { checkRateLimit, cleanText, getClientIp } from '@/lib/intakeGuard'
 import { getPublicOpportunity } from '@/lib/applicationsStore'
 
@@ -108,13 +113,15 @@ export async function POST(request: Request, { params }: Params) {
 
     const supabase = createServiceClient() as any
 
+    let activeCountBeforeInsert = 0
     if (moduleConfig.features.capacityLimit && opportunity.capacity) {
       const { count } = await supabase
         .from('intake_applications')
         .select('id', { count: 'exact', head: true })
         .eq('opportunity_id', opportunity.id)
         .eq('archived', false)
-      if ((count ?? 0) >= opportunity.capacity) {
+      activeCountBeforeInsert = count ?? 0
+      if (activeCountBeforeInsert >= opportunity.capacity) {
         return NextResponse.json({ error: 'All slots for this listing are currently filled.' }, { status: 410 })
       }
     }
@@ -169,56 +176,81 @@ export async function POST(request: Request, { params }: Params) {
 
     // Best-effort emails so a temporary email outage never fails a saved application.
     try {
-      const apiKey = process.env.BREVO_API_KEY
-      const senderEmail = process.env.BREVO_SENDER_EMAIL
-      if (apiKey && senderEmail) {
-        const emailBrand = {
-          styledName: brand.styledName,
-          styledLegalName: brand.styledLegalName,
-          addressShort: brand.address.short,
-          websiteDisplay: brand.urls.websiteDisplay,
-          websiteUrl: brand.urls.website,
-          colors: brand.colors,
-        }
-        const quoteText = sub.quote ? formatMoney(sub.quote.amount, sub.quote.currency) : null
-        const staffMail = intakeStaffAlertEmail(emailBrand, {
+      const emailBrand = {
+        styledName: brand.styledName,
+        styledLegalName: brand.styledLegalName,
+        addressShort: brand.address.short,
+        websiteDisplay: brand.urls.websiteDisplay,
+        websiteUrl: brand.urls.website,
+        colors: brand.colors,
+      }
+      const opsSender = { name: brand.teams.operations, email: brand.emails.operations }
+      const dashboardUrl = `${brand.urls.dashboard}/applications/${type}?opportunity=${encodeURIComponent(opportunity.slug)}`
+      const quoteText = sub.quote ? formatMoney(sub.quote.amount, sub.quote.currency) : null
+      const applicantType = typeof sub.answers.applicant_type === 'string' ? sub.answers.applicant_type : null
+      const teamName = typeof sub.answers.team_name === 'string' ? sub.answers.team_name : null
+      const teamSize = typeof sub.answers.team_size === 'string' ? sub.answers.team_size : null
+
+      const staffMail = intakeStaffAlertEmail(emailBrand, {
+        applicantName: sub.applicantName,
+        applicantEmail: sub.applicantEmail,
+        opportunityTitle: opportunity.title,
+        moduleLabel: moduleConfig.label,
+        dashboardUrl,
+        applicantType,
+        teamName,
+        teamSize,
+        quoteText,
+      })
+      await sendDirectBrandedEmail({
+        sender: opsSender,
+        to: opsSender,
+        replyTo: { email: sub.applicantEmail, name: sub.applicantName },
+        subject: staffMail.subject,
+        htmlContent: staffMail.html,
+        logBody: `New ${moduleConfig.label} submission from ${sub.applicantName} (${sub.applicantEmail}) for ${opportunity.title}.`,
+        sentBy: 'intake-alert',
+      })
+
+      if (moduleConfig.features.autoReply) {
+        const reply = intakeConfirmationEmail(emailBrand, {
           applicantName: sub.applicantName,
-          applicantEmail: sub.applicantEmail,
           opportunityTitle: opportunity.title,
           moduleLabel: moduleConfig.label,
-          dashboardUrl: `${brand.urls.dashboard}/applications/${type}?opportunity=${encodeURIComponent(opportunity.slug)}`,
+          replyEmail: brand.emails.operations,
+          teamName,
           quoteText,
         })
-        await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'api-key': apiKey },
-          signal: AbortSignal.timeout(6000),
-          body: JSON.stringify({
-            sender: { name: `${brand.styledName} Website`, email: senderEmail },
-            to: [{ email: brand.emails.hello, name: brand.styledName }],
-            replyTo: { email: sub.applicantEmail, name: sub.applicantName },
-            subject: staffMail.subject,
-            htmlContent: staffMail.html,
-          }),
+        await sendDirectBrandedEmail({
+          sender: opsSender,
+          to: { email: sub.applicantEmail, name: sub.applicantName },
+          replyTo: opsSender,
+          subject: reply.subject,
+          htmlContent: reply.html,
+          logBody: `Confirmation receipt sent for ${opportunity.title}.`,
+          sentBy: 'intake-receipt',
         })
-        if (moduleConfig.features.autoReply) {
-          const reply = intakeConfirmationEmail(emailBrand, {
-            applicantName: sub.applicantName,
-            opportunityTitle: opportunity.title,
-            moduleLabel: moduleConfig.label,
-          })
-          await fetch('https://api.brevo.com/v3/smtp/email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'api-key': apiKey },
-            signal: AbortSignal.timeout(6000),
-            body: JSON.stringify({
-              sender: { name: brand.styledName, email: senderEmail },
-              to: [{ email: sub.applicantEmail, name: sub.applicantName }],
-              subject: reply.subject,
-              htmlContent: reply.html,
-            }),
-          })
-        }
+      }
+
+      if (
+        moduleConfig.features.capacityLimit &&
+        opportunity.capacity &&
+        activeCountBeforeInsert + 1 === opportunity.capacity
+      ) {
+        const capMail = intakeCapacityReachedEmail(emailBrand, {
+          opportunityTitle: opportunity.title,
+          moduleLabel: moduleConfig.label,
+          capacity: opportunity.capacity,
+          dashboardUrl,
+        })
+        await sendDirectBrandedEmail({
+          sender: opsSender,
+          to: opsSender,
+          subject: capMail.subject,
+          htmlContent: capMail.html,
+          logBody: `Slot limit (${opportunity.capacity}) reached for ${opportunity.title}.`,
+          sentBy: 'intake-capacity',
+        })
       }
     } catch (emailErr) {
       console.error('[intake] email notification failed:', emailErr)
