@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { countVisibleBriefChars, parseOpportunityInput } from './opportunity'
+import { canAcceptOpportunitySubmission, countVisibleBriefChars, parseOpportunityInput } from './opportunity'
 
 describe('opportunity validation', () => {
   it('counts visible characters without regex tag stripping', () => {
@@ -58,5 +58,34 @@ describe('opportunity validation', () => {
       customQuestions: [{ id: 'q_bad', label: 'Pick one', kind: 'select', required: true, options: ['Only one'] }],
     })
     assert.ok('error' in tooFew)
+  })
+
+  it('blocks submissions when module is disabled, listing is unpublished, paused, or expired, and allows republishing', () => {
+    const now = new Date('2026-12-20T12:00:00Z')
+    const activeMod = { is_enabled: true, accepting_submissions: true }
+    const openOpp = { is_published: true, closes_at: '2026-12-31T23:59:59Z' }
+
+    assert.deepEqual(canAcceptOpportunitySubmission(activeMod, openOpp, now), { allowed: true })
+    assert.deepEqual(
+      canAcceptOpportunitySubmission({ is_enabled: false, accepting_submissions: true }, openOpp, now),
+      { allowed: false, reason: 'module_disabled' },
+    )
+    assert.deepEqual(
+      canAcceptOpportunitySubmission(activeMod, { ...openOpp, is_published: false }, now),
+      { allowed: false, reason: 'unpublished' },
+    )
+    assert.deepEqual(
+      canAcceptOpportunitySubmission({ is_enabled: true, accepting_submissions: false }, openOpp, now),
+      { allowed: false, reason: 'submissions_paused' },
+    )
+    assert.deepEqual(
+      canAcceptOpportunitySubmission(activeMod, { is_published: true, closes_at: '2026-12-19T23:59:59Z' }, now),
+      { allowed: false, reason: 'closed' },
+    )
+    // Republished with fresh date or open-ended closing date becomes open again.
+    assert.deepEqual(
+      canAcceptOpportunitySubmission(activeMod, { is_published: true, closes_at: null }, now),
+      { allowed: true },
+    )
   })
 })

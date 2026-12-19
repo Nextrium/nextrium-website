@@ -216,6 +216,23 @@ export function isOpportunityOpen(
   return true
 }
 
+export type SubmissionAvailability =
+  | { allowed: true }
+  | { allowed: false; reason: 'module_disabled' | 'unpublished' | 'submissions_paused' | 'closed' }
+
+/** Single source of truth for public page and POST /api/intake/[type] availability. */
+export function canAcceptOpportunitySubmission(
+  moduleConfig: { is_enabled: boolean; accepting_submissions: boolean } | null | undefined,
+  opportunity: Pick<OpportunityRecord, 'is_published' | 'closes_at'> | null | undefined,
+  now: Date = new Date(),
+): SubmissionAvailability {
+  if (!moduleConfig || !moduleConfig.is_enabled) return { allowed: false, reason: 'module_disabled' }
+  if (!opportunity || !opportunity.is_published) return { allowed: false, reason: 'unpublished' }
+  if (!moduleConfig.accepting_submissions) return { allowed: false, reason: 'submissions_paused' }
+  if (!isOpportunityOpen(opportunity, now)) return { allowed: false, reason: 'closed' }
+  return { allowed: true }
+}
+
 export function formatClosingDate(iso: string | null): string {
   if (!iso) return 'Open until filled'
   const d = new Date(iso)

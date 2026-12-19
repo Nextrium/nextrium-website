@@ -4,8 +4,9 @@ import Header from '@/components/dashboard/Header'
 import { getVerifiedIdentity } from '@/lib/dashboard/getRole'
 import { canRoleAccessModule, isIntakeModuleKey } from '@nextrium/applications-core/modules'
 import { formatBudgetSummary } from '@nextrium/applications-core/budget'
-import { formatClosingDate, isOpportunityOpen } from '@nextrium/applications-core/opportunity'
+import { formatClosingDate } from '@nextrium/applications-core/opportunity'
 import { loadModuleConfig, loadOpportunitiesByModule } from '@/lib/applications/store'
+import OpportunityPublishToggle from './OpportunityPublishToggle'
 
 export const dynamic = 'force-dynamic'
 
@@ -84,7 +85,7 @@ export default async function OpportunitiesListPage({ params }: Props) {
                 </thead>
                 <tbody>
                   {rows.map((opp) => {
-                    const open = isOpportunityOpen(opp, now)
+                    const isExpired = Boolean(opp.closes_at && new Date(opp.closes_at).getTime() <= now.getTime())
                     const budgetText = opp.budget_json?.mode && opp.budget_json.mode !== 'none'
                       ? formatBudgetSummary(opp.budget_json).text
                       : '-'
@@ -95,9 +96,12 @@ export default async function OpportunitiesListPage({ params }: Props) {
                           <div className="dash-row-meta">{opp.summary}</div>
                         </td>
                         <td>
-                          <span className={`dash-badge ${open ? 'badge-open' : opp.is_published ? 'badge-closed' : ''}`}>
-                            {open ? 'Open' : opp.is_published ? 'Closed' : 'Draft'}
-                          </span>
+                          <OpportunityPublishToggle
+                            id={opp.id}
+                            title={opp.title}
+                            initialPublished={opp.is_published}
+                            isExpired={isExpired}
+                          />
                         </td>
                         <td className="dash-row-meta">{budgetText}</td>
                         <td className="dash-row-meta">{formatClosingDate(opp.closes_at)}</td>
