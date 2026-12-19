@@ -2,8 +2,9 @@
 
 import { isCurrencyCode, type UsdRatesMap } from '@nextrium/applications-core/budget'
 import type { ApplicationModuleRecord } from '@nextrium/applications-core/modules'
+import { PARTICIPATION_FIELD_LABELS } from '@nextrium/applications-core/participation'
 import type { IntakeApplication } from '@nextrium/supabase/database'
-import { safeHref } from '@/lib/dashboard/safeHref'
+import AnswerValueDisplay from '@/components/applications/AnswerValueDisplay'
 import CompactCurrencyConverter from '@/components/applications/CompactCurrencyConverter'
 
 interface Props {
@@ -49,8 +50,8 @@ export default function IntakeDetailPanel({
     )
   }
 
-  const answers = (selected.answers ?? {}) as Record<string, string>
-  const customAnswers = (selected.custom_answers ?? {}) as Record<string, string>
+  const answers = (selected.answers ?? {}) as Record<string, unknown>
+  const customAnswers = (selected.custom_answers ?? {}) as Record<string, unknown>
   const attachments = (Array.isArray(selected.attachments) ? selected.attachments : []) as { name: string; path: string }[]
 
   return (
@@ -88,23 +89,16 @@ export default function IntakeDetailPanel({
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="detail-section-title">Submitted answers</div>
-        {Object.entries(answers).map(([k, v]) => {
-          const url = /^https?:\/\//i.test(v) ? safeHref(v) : null
-          return (
-            <div key={k}>
-              <div className="dash-row-meta">{fieldLabels.get(k) ?? k}</div>
-              {url ? (
-                <a className="detail-email" href={url} target="_blank" rel="noopener noreferrer">{v}</a>
-              ) : (
-                <div className="detail-text" style={{ whiteSpace: 'pre-wrap' }}>{v}</div>
-              )}
-            </div>
-          )
-        })}
+        {Object.entries(answers).map(([k, v]) => (
+          <div key={k}>
+            <div className="dash-row-meta">{fieldLabels.get(k) ?? PARTICIPATION_FIELD_LABELS[k] ?? k}</div>
+            <AnswerValueDisplay fieldKey={k} value={v} />
+          </div>
+        ))}
         {Object.entries(customAnswers).map(([k, v]) => (
           <div key={k}>
             <div className="dash-row-meta">{questionLabel(k)}</div>
-            <div className="detail-text" style={{ whiteSpace: 'pre-wrap' }}>{v}</div>
+            <AnswerValueDisplay value={v} />
           </div>
         ))}
       </div>

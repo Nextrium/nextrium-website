@@ -13,6 +13,7 @@ export async function updateApplicationModule(input: {
   isEnabled: boolean
   acceptingSubmissions: boolean
   allowCommunity?: boolean
+  teamIntake?: boolean
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const me = await getVerifiedIdentity()
   if (!me || me.role !== 'admin') {
@@ -24,6 +25,11 @@ export async function updateApplicationModule(input: {
   const allowedRoles: DashboardStaffRole[] = ['admin', 'moderator']
   if (COMMUNITY_ELIGIBLE.has(input.key) && input.allowCommunity === true) {
     allowedRoles.push('community')
+  }
+
+  const nextFeatures = {
+    ...preset.features,
+    teamIntake: input.key !== 'jobs' && typeof input.teamIntake === 'boolean' ? input.teamIntake : preset.features.teamIntake,
   }
 
   const supabase = createServiceClient() as any
@@ -40,7 +46,7 @@ export async function updateApplicationModule(input: {
         accepting_submissions: input.acceptingSubmissions === true,
         allowed_roles: allowedRoles,
         statuses: preset.statuses,
-        features: preset.features,
+        features: nextFeatures,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'key' },
@@ -55,7 +61,12 @@ export async function updateApplicationModule(input: {
     action: 'application_module_updated',
     targetType: 'application_module',
     targetId: input.key,
-    details: { isEnabled: input.isEnabled, acceptingSubmissions: input.acceptingSubmissions, allowCommunity: allowedRoles.includes('community') },
+    details: {
+      isEnabled: input.isEnabled,
+      acceptingSubmissions: input.acceptingSubmissions,
+      allowCommunity: allowedRoles.includes('community'),
+      teamIntake: nextFeatures.teamIntake,
+    },
     actorId: me.userId,
     actorEmail: me.email ?? undefined,
   }).catch(() => {})
