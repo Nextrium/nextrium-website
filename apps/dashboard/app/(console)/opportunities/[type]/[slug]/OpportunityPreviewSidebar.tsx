@@ -78,8 +78,13 @@ export default function OpportunityPreviewSidebar({
       {outcomes.length > 0 && (
         <div style={cardStyle}>
           <div style={headingStyle}>Expected outcomes</div>
-          <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, color: 'var(--navy)', fontFamily: 'var(--font-dm)', fontSize: 14, lineHeight: 1.55 }}>
-            {outcomes.map((item, i) => <li key={i}>{item}</li>)}
+          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, color: 'var(--navy)', fontFamily: 'var(--font-dm)', fontSize: 14, lineHeight: 1.55 }}>
+            {outcomes.map((item, i) => (
+              <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--orange)', marginTop: 8, flexShrink: 0 }} />
+                <span>{item}</span>
+              </li>
+            ))}
           </ul>
         </div>
       )}

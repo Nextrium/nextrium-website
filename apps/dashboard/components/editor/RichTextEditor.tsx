@@ -13,7 +13,7 @@ import Highlight from '@tiptap/extension-highlight'
 import Youtube from '@tiptap/extension-youtube'
 import { Placeholder } from '@tiptap/extensions'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { looksLikeMarkdown, markdownToHtml } from '@nextrium/utils/markdown'
+import { looksLikeMarkdown, markdownToHtml, normalizeBriefHtml } from '@nextrium/utils/markdown'
 import { normalizeUrl } from '@nextrium/utils/normalizeUrl'
 import ImageUpload from './ImageUpload'
 import MarkdownPastePopover from './MarkdownPastePopover'
@@ -89,7 +89,8 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
       handlePaste: (_view, event) => {
         const html = event.clipboardData?.getData('text/html') ?? ''
         const text = event.clipboardData?.getData('text/plain') ?? ''
-        if (!html && looksLikeMarkdown(text) && editorRef.current) {
+        const htmlHasStructure = /<(?:h[1-6]|ul|ol|li|strong|b|blockquote|table)\b/i.test(html)
+        if (!htmlHasStructure && looksLikeMarkdown(text) && editorRef.current) {
           event.preventDefault()
           editorRef.current.chain().focus().insertContent(markdownToHtml(text)).run()
           return true
@@ -298,6 +299,10 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
         {showMdInput && (
           <MarkdownPastePopover
             onInsertHtml={(html) => editor.chain().focus().insertContent(html).run()}
+            onConvertCurrent={() => {
+              const converted = normalizeBriefHtml(editor.getHTML())
+              editor.commands.setContent(converted)
+            }}
             onClose={() => setShowMdInput(false)}
           />
         )}
