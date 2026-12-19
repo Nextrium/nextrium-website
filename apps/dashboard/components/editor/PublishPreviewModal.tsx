@@ -82,7 +82,7 @@ export default function PublishPreviewModal({
         .pp-cover { width: 100%; max-height: 360px; object-fit: cover; display: block; margin-top: 28px; background: var(--navy-mid); }
         .pp-body { background: var(--off-white); padding: 40px 36px; }
         .pp-canvas.mobile .pp-body { padding: 28px 20px; }
-        .pp-body-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 36px; align-items: start; }
+        .pp-body-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: start; }
         .pp-body-grid.single { grid-template-columns: 1fr; }
         .pp-canvas.mobile .pp-body-grid { grid-template-columns: 1fr; gap: 24px; }
         .pp-heading { font-family: var(--font-exo2); font-weight: 800; font-size: 26px; color: var(--navy-deep); letter-spacing: -0.5px; margin: 0 0 18px; }

@@ -91,15 +91,15 @@ export default function BudgetConverter({ budget, rates: initialRates, surface =
       )}
 
       {!compact && refreshing && (
-        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--grey-mid)' }}>Updating rate…</span>
+        <span style={{ flexBasis: '100%', fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--grey-mid)' }}>Updating rate…</span>
       )}
       {!compact && !refreshing && summary.isEstimate && (
-        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: isDark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>
+        <span style={{ flexBasis: '100%', fontFamily: 'var(--font-dm)', fontSize: 12, color: isDark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>
           Live estimate · base {currencyDisplayTag(budget.currency)}
         </span>
       )}
       {!compact && !refreshing && summary.convertedUnavailable && (
-        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--warning)' }}>
+        <span style={{ flexBasis: '100%', fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--warning)' }}>
           Live conversion unavailable right now
         </span>
       )}
