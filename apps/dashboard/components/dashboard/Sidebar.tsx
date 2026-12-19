@@ -42,7 +42,6 @@ const ALL_NAV_GROUPS = [
       { label: 'Posts',              href: '/posts',              icon: '✦', roles: ['admin', 'content', 'moderator'] as DashboardRole[] },
       { label: 'Products',           href: '/products',           icon: '◈', roles: ['admin', 'content', 'moderator'] as DashboardRole[] },
       { label: 'Events',             href: '/events',             icon: '◉', roles: ['admin', 'content', 'community', 'moderator'] as DashboardRole[] },
-      { label: 'Roles',              href: '/roles',              icon: '◎', roles: ['admin', 'moderator'] as DashboardRole[] },
       { label: 'Opportunities',      href: '/opportunities',      icon: '◫', roles: ['admin', 'moderator', 'community'] as DashboardRole[], isOpportunities: true },
       { label: 'Community Projects', href: '/community-projects', icon: '◈', roles: ['admin', 'content', 'community', 'moderator'] as DashboardRole[] },
       // Public-facing bios CMS (nextrium.org/team) — distinct from the
@@ -117,7 +116,7 @@ export default function Sidebar({ role, appModules = [] }: { role: DashboardRole
     .flatMap((g) => g.items)
     .find((item: any) =>
       (item.subItems || item.subPages || item.isApplications || item.isOpportunities) &&
-      (pathname === item.href || pathname.startsWith(item.href + '/') || (item.isOpportunities && pathname.startsWith('/roles'))),
+      (pathname === item.href || pathname.startsWith(item.href + '/') || (item.isOpportunities && (pathname === '/roles' || pathname.startsWith('/roles/')))),
     )
     ?.href ?? null
   const [openSubNavHref, setOpenSubNavHref] = useState<string | null>(activeSubNavHref)
