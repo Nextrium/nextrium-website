@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import {
   SUPPORTED_CURRENCIES,
+  currencyDisplayTag,
   formatBudgetSummary,
   isCurrencyCode,
   type BudgetConfig,
@@ -84,21 +85,21 @@ export default function BudgetConverter({ budget, rates: initialRates, surface =
           }}
         >
           {SUPPORTED_CURRENCIES.map((code) => (
-            <option key={code} value={code}>{code}</option>
+            <option key={code} value={code}>{currencyDisplayTag(code)}</option>
           ))}
         </select>
       )}
 
       {!compact && refreshing && (
-        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--grey-mid)' }}>Updating rate…</span>
+        <span style={{ flexBasis: '100%', fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--grey-mid)' }}>Updating rate…</span>
       )}
       {!compact && !refreshing && summary.isEstimate && (
-        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: isDark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>
-          Live estimate · base {budget.currency}
+        <span style={{ flexBasis: '100%', fontFamily: 'var(--font-dm)', fontSize: 12, color: isDark ? 'var(--grey-mid)' : 'var(--grey-dark)' }}>
+          Live estimate · base {currencyDisplayTag(budget.currency)}
         </span>
       )}
       {!compact && !refreshing && summary.convertedUnavailable && (
-        <span style={{ fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--warning)' }}>
+        <span style={{ flexBasis: '100%', fontFamily: 'var(--font-dm)', fontSize: 12, color: 'var(--warning)' }}>
           Live conversion unavailable right now
         </span>
       )}

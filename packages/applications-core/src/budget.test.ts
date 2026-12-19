@@ -1,6 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { convertAmount, formatBudgetSummary, isValidRatesMap, parseBudgetInput, type UsdRatesMap } from './budget'
+import {
+  convertAmount,
+  currencyDisplayTag,
+  formatBudgetSummary,
+  formatMoney,
+  isValidRatesMap,
+  parseBudgetInput,
+  type UsdRatesMap,
+} from './budget'
 
 const RATES: UsdRatesMap = {
   USD: 1,
@@ -46,8 +54,13 @@ test('formatBudgetSummary marks converted estimates and falls back cleanly on mi
   const budget = { mode: 'fixed' as const, label: 'Fixed Fee', currency: 'USD' as const, amountMin: 1000, amountMax: null, allowApplicantQuote: true }
   const converted = formatBudgetSummary(budget, 'ADA', RATES)
   assert.equal(converted.isEstimate, true)
-  assert.match(converted.text, /ADA/)
+  assert.match(converted.text, /\$ADA/)
   assert.match(converted.text, /2,000/)
+  assert.equal(formatMoney(50000, 'NGN'), '₦50,000')
+  assert.equal(formatMoney(1500, 'USDT'), '$USDT 1,500')
+  assert.equal(currencyDisplayTag('NGN'), '₦ NGN')
+  assert.equal(currencyDisplayTag('ADA'), '$ADA')
+  assert.equal(currencyDisplayTag('USD'), '$USD')
 
   const fallback = formatBudgetSummary(budget, 'SOL', {})
   assert.equal(fallback.isEstimate, false)

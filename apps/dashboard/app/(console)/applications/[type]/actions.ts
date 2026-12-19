@@ -5,7 +5,10 @@ import { createServiceClient } from '@nextrium/supabase/server'
 import { logActivity } from '@/lib/activityLog'
 import { getVerifiedIdentity } from '@/lib/dashboard/getRole'
 import { STAFF_ROLES } from '@/lib/dashboard/requireRole'
+import { brand } from '@nextrium/brand'
+import { intakeDecisionEmail, isNotifiableDecisionStatus } from '@nextrium/applications-core/emails'
 import { canRoleAccessModule, isIntakeModuleKey } from '@nextrium/applications-core/modules'
+import { sendDirectBrandedEmail } from '@nextrium/email/directSend'
 import { loadModuleConfig } from '@/lib/applications/store'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -15,7 +18,15 @@ async function verifyIntakeCaller(id: string): Promise<
   | {
       me: NonNullable<Awaited<ReturnType<typeof getVerifiedIdentity>>>
       supabase: any
-      row: { id: string; module_key: string; applicant_name: string; applicant_email: string; status: string }
+      row: {
+        id: string
+        module_key: string
+        opportunity_title: string
+        applicant_name: string
+        applicant_email: string
+        status: string
+        archived: boolean
+      }
       moduleConfig: Awaited<ReturnType<typeof loadModuleConfig>>
     }
 > {
@@ -27,7 +38,7 @@ async function verifyIntakeCaller(id: string): Promise<
   const supabase = createServiceClient() as any
   const { data: row } = await supabase
     .from('intake_applications')
-    .select('id, module_key, applicant_name, applicant_email, status')
+    .select('id, module_key, opportunity_title, applicant_name, applicant_email, status, archived')
     .eq('id', id)
     .maybeSingle()
   if (!row || !isIntakeModuleKey(row.module_key)) return { error: 'Submission not found.' }
@@ -41,7 +52,18 @@ async function verifyIntakeCaller(id: string): Promise<
 export async function updateIntakeStatus(
   id: string,
   status: string,
-): Promise<{ ok: true; status: string; reviewedBy: string | null } | { ok: false; error: string }> {
+  options?: { notifyApplicant?: boolean; note?: string },
+): Promise<
+  | {
+      ok: true
+      status: string
+      reviewedBy: string | null
+      emailSent: boolean
+      emailError?: string
+      sentSubject?: string
+    }
+  | { ok: false; error: string }
+> {
   const ctx = await verifyIntakeCaller(id)
   if ('error' in ctx) return { ok: false, error: ctx.error }
   if (!ctx.moduleConfig.statuses.some((s) => s.value === status)) {
@@ -70,17 +92,68 @@ export async function updateIntakeStatus(
     return { ok: false, error: 'Could not update the status.' }
   }
 
+  let emailSent = false
+  let emailError: string | undefined
+  let sentSubject: string | undefined
+
+  if (options?.notifyApplicant === true) {
+    if (ctx.row.archived) {
+      emailError = 'Archived submissions are never emailed.'
+    } else if (!isNotifiableDecisionStatus(status)) {
+      emailError = 'Only applicant-facing decision stages send update emails.'
+    } else {
+      const cleanNote =
+        typeof options.note === 'string'
+          ? options.note.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, 2000)
+          : ''
+      const emailBrand = {
+        styledName: brand.styledName,
+        styledLegalName: brand.styledLegalName,
+        addressShort: brand.address.short,
+        websiteDisplay: brand.urls.websiteDisplay,
+        websiteUrl: brand.urls.website,
+        colors: brand.colors,
+      }
+      const mail = intakeDecisionEmail(emailBrand, {
+        applicantName: ctx.row.applicant_name,
+        opportunityTitle: ctx.row.opportunity_title,
+        moduleLabel: ctx.moduleConfig.label,
+        status,
+        staffNote: cleanNote || null,
+        replyEmail: brand.emails.operations,
+      })
+      const opsSender = { name: brand.teams.operations, email: brand.emails.operations }
+      const sendRes = await sendDirectBrandedEmail({
+        sender: opsSender,
+        to: { name: ctx.row.applicant_name, email: ctx.row.applicant_email },
+        replyTo: opsSender,
+        subject: mail.subject,
+        htmlContent: mail.html,
+        logBody: cleanNote
+          ? `Stage updated to ${status}. Note: ${cleanNote}`
+          : `Stage updated to ${status} for ${ctx.row.opportunity_title}.`,
+        sentBy: 'intake-decision',
+      })
+      emailSent = sendRes.ok
+      if (sendRes.ok) {
+        sentSubject = mail.subject
+      } else {
+        emailError = sendRes.error ?? 'Could not send email.'
+      }
+    }
+  }
+
   logActivity({
-    action: 'intake_status_updated',
+    action: emailSent ? 'intake_decision_notified' : 'intake_status_updated',
     targetType: 'intake_application',
     targetId: id,
-    details: { moduleKey: ctx.row.module_key, status },
+    details: { moduleKey: ctx.row.module_key, status, emailSent },
     actorId: ctx.me.userId,
     actorEmail: ctx.me.email ?? undefined,
   }).catch(() => {})
 
   revalidatePath(`/applications/${ctx.row.module_key}`)
-  return { ok: true, status, reviewedBy: ctx.me.email }
+  return { ok: true, status, reviewedBy: ctx.me.email, emailSent, emailError, sentSubject }
 }
 
 export async function saveIntakeNotes(

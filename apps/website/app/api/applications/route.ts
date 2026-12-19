@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createServiceClient } from '@nextrium/supabase/server'
 import { normalizeUrl } from '@nextrium/utils/normalizeUrl'
+import { sendDirectBrandedEmail } from '@nextrium/email/directSend'
 import { brand } from '@nextrium/brand'
 import { checkCvFile, type CheckedCv } from '@/lib/cvFile'
 import { checkRateLimit, cleanText, getClientIp, isHttpUrl, isValidEmail, singleLine } from '@/lib/intakeGuard'
@@ -213,101 +214,81 @@ export async function POST(request: Request) {
     // if Brevo is unreachable, throwing here returned a 500 for a stored
     // application, and the candidate's retry then hit the 409 duplicate check.
     try {
-      const apiKey = process.env.BREVO_API_KEY
-      const senderEmail = process.env.BREVO_SENDER_EMAIL
-      if (apiKey && senderEmail) {
-      const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        signal: AbortSignal.timeout(6000),
-        headers: {
-          'Content-Type': 'application/json',
-          'api-key':      apiKey,
-        },
-        body: JSON.stringify({
-          sender:  { name: `${brand.styledName} Website`, email: senderEmail },
-          to:      [{ email: brand.emails.hello, name: brand.styledName }],
-          replyTo: { email: email.trim(), name: name.trim() },
-          subject: `[${brand.styledName}] New application from ${singleLine(name)}${role_title ? ` - ${singleLine(role_title)}` : ''}`,
-          htmlContent: `
-            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
-              <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
-                <h2 style="margin: 0; font-size: 20px; color: #ffffff;">New job application</h2>
-                <p style="margin: 4px 0 0; font-size: 12px; color: ${C['--grey-mid']}; text-transform: uppercase; letter-spacing: 0.1em;">${h(role_title || 'Open application')}</p>
-              </div>
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
-                <tr>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px; width: 120px;">Name</td>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--off-white']}; font-size: 14px;">${h(name.trim())}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px;">Email</td>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--orange']}; font-size: 14px;"><a href="mailto:${h(email.trim())}" style="color: ${C['--orange']};">${h(email.trim())}</a></td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px;">Role</td>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--off-white']}; font-size: 14px;">${h(role_title || 'Open application')}</td>
-                </tr>
-                ${cv_url ? `
-                <tr>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px;">CV</td>
-                  <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px;"><a href="${h(cv_url)}" style="color: ${C['--orange']};">Download CV →</a></td>
-                </tr>` : ''}
-              </table>
-              ${cover_note.trim() ? `
-              <div style="background: ${C['--navy']}; padding: 20px; border-left: 3px solid ${C['--orange']};">
-                <p style="margin: 0 0 8px; color: ${C['--grey-mid']}; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;">Cover note</p>
-                <p style="margin: 0; color: ${C['--off-white']}; font-size: 14px; line-height: 1.7; white-space: pre-wrap;">${h(cover_note.trim())}</p>
-              </div>` : ''}
-              <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);">
-                <a href="mailto:${h(email.trim())}?subject=Re: Your application to ${brand.styledName}" style="display: inline-block; padding: 12px 24px; background: ${C['--orange']}; color: #ffffff; text-decoration: none; font-size: 13px;">Reply to ${h(name.trim())} →</a>
-              </div>
-              <p style="margin-top: 24px; font-size: 11px; color: ${C['--grey-mid']};">This application was submitted via ${brand.urls.websiteDisplay}/careers</p>
+      const careersSender = { name: brand.teams.talent, email: brand.emails.careers }
+      await sendDirectBrandedEmail({
+        sender: careersSender,
+        to: careersSender,
+        replyTo: { email: email.trim(), name: name.trim() },
+        subject: `[${brand.styledName}] New application from ${singleLine(name)}${role_title ? ` - ${singleLine(role_title)}` : ''}`,
+        logBody: `New job application from ${name.trim()} (${email.trim()}) for ${role_title || 'Open application'}.`,
+        sentBy: 'jobs-alert',
+        htmlContent: `
+          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
+            <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
+              <h2 style="margin: 0; font-size: 20px; color: #ffffff;">New job application</h2>
+              <p style="margin: 4px 0 0; font-size: 12px; color: ${C['--grey-mid']}; text-transform: uppercase; letter-spacing: 0.1em;">${h(role_title || 'Open application')}</p>
             </div>
-          `,
-        }),
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
+              <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px; width: 120px;">Name</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--off-white']}; font-size: 14px;">${h(name.trim())}</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px;">Email</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--orange']}; font-size: 14px;"><a href="mailto:${h(email.trim())}" style="color: ${C['--orange']};">${h(email.trim())}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px;">Role</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--off-white']}; font-size: 14px;">${h(role_title || 'Open application')}</td>
+              </tr>
+              ${cv_url ? `
+              <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: ${C['--grey-mid']}; font-size: 12px;">CV</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px;"><a href="${h(cv_url)}" style="color: ${C['--orange']};">Download CV →</a></td>
+              </tr>` : ''}
+            </table>
+            ${cover_note.trim() ? `
+            <div style="background: ${C['--navy']}; padding: 20px; border-left: 3px solid ${C['--orange']};">
+              <p style="margin: 0 0 8px; color: ${C['--grey-mid']}; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;">Cover note</p>
+              <p style="margin: 0; color: ${C['--off-white']}; font-size: 14px; line-height: 1.7; white-space: pre-wrap;">${h(cover_note.trim())}</p>
+            </div>` : ''}
+            <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);">
+              <a href="mailto:${h(email.trim())}?subject=Re: Your application to ${brand.styledName}" style="display: inline-block; padding: 12px 24px; background: ${C['--orange']}; color: #ffffff; text-decoration: none; font-size: 13px;">Reply to ${h(name.trim())} →</a>
+            </div>
+            <p style="margin-top: 24px; font-size: 11px; color: ${C['--grey-mid']};">This application was submitted via ${brand.urls.websiteDisplay}/careers</p>
+          </div>
+        `,
       })
 
-      if (!brevoRes.ok) {
-        const brevoError = await brevoRes.json()
-        console.error('Brevo error:', brevoError)
-      }
-
-      // Send confirmation email to applicant
-      await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        signal: AbortSignal.timeout(6000),
-        headers: {
-          'Content-Type': 'application/json',
-          'api-key':      apiKey,
-        },
-        body: JSON.stringify({
-          sender:  { name: brand.styledName, email: senderEmail },
-          to:      [{ email: email.trim(), name: name.trim() }],
-          subject: `We received your application${role_title ? ` - ${singleLine(role_title)}` : ''} | ${brand.styledName}`,
-          htmlContent: `
-            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
-              <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
-                <h2 style="margin: 0; font-size: 20px; color: #ffffff;">Application received.</h2>
-                <p style="margin: 4px 0 0; font-size: 12px; color: ${C['--grey-mid']}; text-transform: uppercase; letter-spacing: 0.1em;">${h(role_title || 'Open application')}</p>
-              </div>
-              <p style="font-size: 15px; color: ${C['--off-white']}; line-height: 1.7; margin-bottom: 16px;">Hi ${h(name.trim())},</p>
-              <p style="font-size: 15px; color: ${C['--grey-mid']}; line-height: 1.7; margin-bottom: 24px;">
-                Thank you for applying${role_title ? ` for the ${h(role_title)} position` : ''} at ${brand.styledName}. We have received your application and will review it carefully.
-              </p>
-              <p style="font-size: 15px; color: ${C['--grey-mid']}; line-height: 1.7; margin-bottom: 32px;">
-                We read every application and respond to everyone within two weeks. If your background is a strong fit, we will be in touch to discuss next steps.
-              </p>
-              <div style="background: ${C['--navy']}; padding: 20px; border-left: 3px solid ${C['--orange']}; margin-bottom: 32px;">
-                <p style="margin: 0; font-size: 13px; color: ${C['--grey-mid']}; line-height: 1.7;">
-                  In the meantime, explore what we are building at <a href="${brand.urls.website}" style="color: ${C['--orange']};">${brand.urls.websiteDisplay}</a>
-                </p>
-              </div>
-              <p style="font-size: 13px; color: ${C['--grey-mid']};">${brand.styledLegalName} · ${brand.address.short}</p>
+      await sendDirectBrandedEmail({
+        sender: careersSender,
+        to: { email: email.trim(), name: name.trim() },
+        replyTo: careersSender,
+        subject: `We received your application${role_title ? ` - ${singleLine(role_title)}` : ''} | ${brand.styledName}`,
+        logBody: `Job application receipt sent for ${role_title || 'Open application'}.`,
+        sentBy: 'jobs-receipt',
+        htmlContent: `
+          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
+            <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
+              <h2 style="margin: 0; font-size: 20px; color: #ffffff;">Application received.</h2>
+              <p style="margin: 4px 0 0; font-size: 12px; color: ${C['--grey-mid']}; text-transform: uppercase; letter-spacing: 0.1em;">${h(role_title || 'Open application')}</p>
             </div>
-          `,
-        }),
+            <p style="font-size: 15px; color: ${C['--off-white']}; line-height: 1.7; margin-bottom: 16px;">Hi ${h(name.trim())},</p>
+            <p style="font-size: 15px; color: ${C['--grey-mid']}; line-height: 1.7; margin-bottom: 24px;">
+              Thank you for applying${role_title ? ` for the ${h(role_title)} position` : ''} at ${brand.styledName}. We have received your application and will review it carefully.
+            </p>
+            <p style="font-size: 15px; color: ${C['--grey-mid']}; line-height: 1.7; margin-bottom: 32px;">
+              We read every application and respond to everyone within two weeks. If your background is a strong fit, we will be in touch to discuss next steps.
+            </p>
+            <div style="background: ${C['--navy']}; padding: 20px; border-left: 3px solid ${C['--orange']}; margin-bottom: 32px;">
+              <p style="margin: 0; font-size: 13px; color: ${C['--grey-mid']}; line-height: 1.7;">
+                In the meantime, explore what we are building at <a href="${brand.urls.website}" style="color: ${C['--orange']};">${brand.urls.websiteDisplay}</a>
+              </p>
+            </div>
+            <p style="font-size: 13px; color: ${C['--grey-mid']};">${brand.styledLegalName} · ${brand.address.short}</p>
+          </div>
+        `,
       })
-      }
     } catch (emailErr) {
       console.error('Application notification email failed:', emailErr)
     }

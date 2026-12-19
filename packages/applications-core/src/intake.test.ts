@@ -1,7 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { checkAttachmentFile, parseIntakeSubmission } from './intake'
-import { escapeHtml, intakeConfirmationEmail, intakeStaffAlertEmail } from './emails'
+import {
+  escapeHtml,
+  intakeCapacityReachedEmail,
+  intakeConfirmationEmail,
+  intakeDecisionEmail,
+  intakeStaffAlertEmail,
+  isNotifiableDecisionStatus,
+} from './emails'
 
 const BRAND = {
   styledName: 'SampleOrg',
@@ -220,6 +227,63 @@ test('email templates escape HTML, placeholders, and CRLF', () => {
   const c = intakeConfirmationEmail(BRAND, { applicantName: '<script>x</script>', opportunityTitle: 'Call\r\nBcc:evil', moduleLabel: 'Contract' })
   assert.ok(!c.subject.includes('\r'))
   assert.ok(!c.html.includes('<script>'))
-  const s = intakeStaffAlertEmail(BRAND, { applicantName: 'Ada', applicantEmail: 'ada@example.com', opportunityTitle: 'Audit', moduleLabel: 'Contract', dashboardUrl: 'https://example.org/dash', quoteText: 'USDT 1,500' })
+  const s = intakeStaffAlertEmail(BRAND, {
+    applicantName: 'Ada',
+    applicantEmail: 'ada@example.com',
+    opportunityTitle: 'Audit',
+    moduleLabel: 'Contract',
+    dashboardUrl: 'https://example.org/dash',
+    applicantType: 'team',
+    teamName: 'Design Studio',
+    teamSize: '3',
+    quoteText: 'USDT 1,500',
+  })
   assert.ok(s.html.includes('USDT 1,500'))
+  assert.ok(s.html.includes('Team / Studio'))
+  assert.ok(s.html.includes('Design Studio (3 members)'))
+})
+
+test('decision and capacity email helpers guard internal stages and escape staff notes', () => {
+  assert.equal(isNotifiableDecisionStatus('awarded'), true)
+  assert.equal(isNotifiableDecisionStatus('shortlisted'), true)
+  assert.equal(isNotifiableDecisionStatus('waitlisted'), true)
+  assert.equal(isNotifiableDecisionStatus('declined'), true)
+  assert.equal(isNotifiableDecisionStatus('pending'), false)
+  assert.equal(isNotifiableDecisionStatus('scoping'), false)
+  assert.equal(isNotifiableDecisionStatus('reviewed'), false)
+  assert.equal(isNotifiableDecisionStatus('archived'), false)
+
+  const receipt = intakeConfirmationEmail(BRAND, {
+    applicantName: 'Ada',
+    opportunityTitle: 'Accordiax UI/UX',
+    moduleLabel: 'Contract',
+    replyEmail: 'ops@example.org',
+    teamName: 'Studio X',
+    quoteText: 'NGN 50,000',
+  })
+  assert.ok(receipt.html.includes('ops@example.org'))
+  assert.ok(receipt.html.includes('Studio X'))
+  assert.ok(receipt.html.includes('NGN 50,000'))
+
+  const decision = intakeDecisionEmail(BRAND, {
+    applicantName: 'Ada',
+    opportunityTitle: 'Accordiax UI/UX\r\nBcc:evil',
+    moduleLabel: 'Contract',
+    status: 'awarded',
+    staffNote: 'Line 1\n<script>alert(1)</script>',
+    replyEmail: 'ops@example.org',
+  })
+  assert.ok(!decision.subject.includes('\r'))
+  assert.ok(decision.html.includes('Your proposal has been selected.'))
+  assert.ok(decision.html.includes('Line 1<br>&lt;script&gt;alert(1)&lt;/script&gt;'))
+  assert.ok(!decision.html.includes('<script>'))
+
+  const cap = intakeCapacityReachedEmail(BRAND, {
+    opportunityTitle: 'Builder Summit',
+    moduleLabel: 'Event',
+    capacity: 50,
+    dashboardUrl: 'https://example.org/dash/events',
+  })
+  assert.ok(cap.subject.includes('50/50'))
+  assert.ok(cap.html.includes('Builder Summit'))
 })

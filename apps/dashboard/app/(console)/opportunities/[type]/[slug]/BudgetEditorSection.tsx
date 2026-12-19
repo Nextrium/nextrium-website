@@ -1,6 +1,13 @@
 'use client'
 
-import { CURRENCY_META, SUPPORTED_CURRENCIES, type BudgetConfig, type BudgetMode, type CurrencyCode } from '@nextrium/applications-core/budget'
+import {
+  CURRENCY_META,
+  SUPPORTED_CURRENCIES,
+  currencyDisplayTag,
+  type BudgetConfig,
+  type BudgetMode,
+  type CurrencyCode,
+} from '@nextrium/applications-core/budget'
 
 const MODES: { value: BudgetMode; label: string }[] = [
   { value: 'none', label: 'No budget shown' },
@@ -65,11 +72,11 @@ export default function BudgetEditorSection({ value, onChange }: Props) {
           >
             {SUPPORTED_CURRENCIES.map((code) => (
               <option key={code} value={code}>
-                {code} ({CURRENCY_META[code].label})
+                {currencyDisplayTag(code)} ({CURRENCY_META[code].label})
               </option>
             ))}
           </select>
-          <span className="editor-hint">Visitors can convert this live between USD, NGN, USDT, USDC, ADA, BTC, ETH, and SOL.</span>
+          <span className="editor-hint">Visitors can convert this live between ₦ NGN, $USD, $USDT, $USDC, $ADA, $BTC, $ETH, and $SOL.</span>
         </div>
       )}
 

@@ -4,21 +4,24 @@ import { isCurrencyCode, type UsdRatesMap } from '@nextrium/applications-core/bu
 import type { ApplicationModuleRecord } from '@nextrium/applications-core/modules'
 import { PARTICIPATION_FIELD_LABELS } from '@nextrium/applications-core/participation'
 import type { IntakeApplication } from '@nextrium/supabase/database'
+import type { IntakeEmailLogEntry } from '@/lib/applications/store'
 import AnswerValueDisplay from '@/components/applications/AnswerValueDisplay'
 import CompactCurrencyConverter from '@/components/applications/CompactCurrencyConverter'
+import IntakeStageControls from './IntakeStageControls'
 
 interface Props {
   moduleConfig: ApplicationModuleRecord
   selected: IntakeApplication | null
   fieldLabels: Map<string, string>
   questionLabel: (id: string) => string
+  emailHistory: IntakeEmailLogEntry[]
   rates: UsdRatesMap
   notesDraft: string
   onNotesChange: (next: string) => void
   busy: string | null
   feedback: { kind: 'ok' | 'error'; text: string } | null
   canDelete: boolean
-  onStatus: (status: string) => void
+  onStatus: (status: string, options?: { notifyApplicant?: boolean; note?: string }) => Promise<void>
   onSaveNotes: () => void
   onArchive: (archived: boolean) => void
   onDelete: () => void
@@ -29,6 +32,7 @@ export default function IntakeDetailPanel({
   selected,
   fieldLabels,
   questionLabel,
+  emailHistory,
   rates,
   notesDraft,
   onNotesChange,
@@ -121,22 +125,40 @@ export default function IntakeDetailPanel({
         </div>
       )}
 
-      <div>
-        <div className="detail-section-title">Stage</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {moduleConfig.statuses.map((st) => (
-            <button
-              key={st.value}
-              type="button"
-              disabled={!!busy || selected.status === st.value}
-              className={`status-select-btn${selected.status === st.value ? ' active' : ''}`}
-              onClick={() => onStatus(st.value)}
-            >
-              {st.label}
-            </button>
-          ))}
+      <IntakeStageControls
+        key={selected.id}
+        statuses={moduleConfig.statuses}
+        currentStatus={selected.status}
+        archived={selected.archived}
+        busy={busy}
+        onCommitStatus={onStatus}
+      />
+
+      {emailHistory.length > 0 && (
+        <div>
+          <div className="detail-section-title">Emails sent ({emailHistory.length})</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {emailHistory.map((log) => (
+              <div
+                key={log.id}
+                style={{
+                  padding: '8px 10px',
+                  background: 'var(--navy-mid)',
+                  border: '1px solid rgba(255,255,255,0.06)',
+                  fontFamily: 'var(--font-dm)',
+                  fontSize: 12,
+                  color: 'var(--off-white)',
+                }}
+              >
+                <div style={{ fontWeight: 500 }}>{log.subject}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--grey-mid)', marginTop: 2 }}>
+                  From {log.senderEmail || 'system'} · {log.createdAt ? new Date(log.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div>
         <label className="detail-section-title" htmlFor="ii-notes" style={{ display: 'block' }}>Internal notes</label>

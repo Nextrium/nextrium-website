@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./compose": "./src/compose.ts",
+    "./directSend": "./src/directSend.ts",
     "./send": "./src/send.ts"
   },
   "scripts": {
