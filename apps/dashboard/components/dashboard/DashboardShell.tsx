@@ -1,13 +1,22 @@
 'use client'
 
 import Sidebar from './Sidebar'
+import type { SidebarModuleItem } from './ApplicationsNavGroup'
 import CopilotDrawer from './CopilotDrawer'
 import DiscordAccessSync from './DiscordAccessSync'
 import LiveRefresh from './LiveRefresh'
 import { DashboardProvider } from './DashboardContext'
 import type { DashboardRole } from '@/lib/dashboard/getRole'
 
-function ShellInner({ children, role }: { children: React.ReactNode; role: DashboardRole }) {
+function ShellInner({
+  children,
+  role,
+  appModules,
+}: {
+  children: React.ReactNode
+  role: DashboardRole
+  appModules: SidebarModuleItem[]
+}) {
   return (
     <>
       <style>{`
@@ -38,7 +47,7 @@ function ShellInner({ children, role }: { children: React.ReactNode; role: Dashb
         .dash-shell *::-webkit-scrollbar-corner { background: transparent; }
       `}</style>
       <div className="dash-shell">
-        <Sidebar role={role} />
+        <Sidebar role={role} appModules={appModules} />
         <div className="dash-main">{children}</div>
         <CopilotDrawer />
         <DiscordAccessSync />
@@ -48,10 +57,18 @@ function ShellInner({ children, role }: { children: React.ReactNode; role: Dashb
   )
 }
 
-export default function DashboardShell({ children, role }: { children: React.ReactNode; role: DashboardRole }) {
+export default function DashboardShell({
+  children,
+  role,
+  appModules = [],
+}: {
+  children: React.ReactNode
+  role: DashboardRole
+  appModules?: SidebarModuleItem[]
+}) {
   return (
     <DashboardProvider>
-      <ShellInner role={role}>{children}</ShellInner>
+      <ShellInner role={role} appModules={appModules}>{children}</ShellInner>
     </DashboardProvider>
   )
 }

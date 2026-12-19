@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { createClient } from '@nextrium/supabase/client'
 import { normalizeUrl } from '@nextrium/utils/normalizeUrl'
 import { alreadyEmailedThisResult, isHeldForHumanConfirmation } from '@/lib/feedbackRecommendation'
 import type { Application, AgentScreeningResult } from '@nextrium/supabase/database'
@@ -19,6 +18,7 @@ import {
   getScreeningResultsForApplications,
   getFreshFeedbackLetter,
   markApplicationReviewed,
+  updateApplicationStatus,
   archiveApplication,
   unarchiveApplication,
   inviteApplicantToTeam,
@@ -203,25 +203,11 @@ export default function ApplicationsClient({
 
   async function updateStatus(id: string, status: Application['status']) {
     setUpdating(true)
-    const supabase = createClient()
-    const { error } = await (supabase.from('applications') as any)
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq('id', id)
-    if (!error) {
-      setApplications((prev) => prev.map((a) => a.id === id ? { ...a, status } : a))
-      if (selected?.id === id) setSelected((prev) => prev ? { ...prev, status } : null)
-      logActivityAction({
-        action: 'application_status_updated',
-        targetType: 'application',
-        targetId: id,
-        details: { newStatus: status },
-      }).catch(() => {})
-
-      // A manual status change is exactly the kind of "a human looked at
-      // this" moment the reviewed marker exists for.
-      markApplicationReviewed(id).then(({ reviewed }) => {
-        if (reviewed) applyReviewedInfo(id, reviewed)
-      })
+    const res = await updateApplicationStatus(id, status)
+    if (!res.error && res.status) {
+      setApplications((prev) => prev.map((a) => a.id === id ? { ...a, status: res.status! } : a))
+      if (selected?.id === id) setSelected((prev) => prev ? { ...prev, status: res.status! } : null)
+      if (res.reviewed) applyReviewedInfo(id, res.reviewed)
     }
     setUpdating(false)
   }

@@ -90,30 +90,51 @@ a {
 .section-tag {
   display: block;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
+  font-size: var(--type-tag-size);
+  font-weight: var(--type-tag-weight);
+  letter-spacing: var(--type-tag-tracking);
   text-transform: uppercase;
   color: var(--orange);
   margin-bottom: var(--space-4);
 }
 
+/* ── Canonical page hero typography (shared across existing & future pages) ── */
+.page-headline {
+  font-family: var(--font-exo2);
+  font-weight: var(--type-hero-weight);
+  font-size: var(--type-hero-size);
+  line-height: var(--type-hero-leading);
+  letter-spacing: var(--type-hero-tracking);
+  color: var(--white);
+}
+.page-headline em {
+  font-style: normal;
+  color: var(--orange);
+}
+.page-sub {
+  font-family: var(--font-dm);
+  font-weight: var(--type-sub-weight);
+  font-size: var(--type-sub-size);
+  line-height: var(--type-sub-leading);
+  color: var(--grey-mid);
+}
+
 /* ── Section titles ─────────────────────────────────────────── */
 .section-title {
   font-family: var(--font-exo2);
-  font-weight: 800;
-  font-size: clamp(36px, 5vw, 56px);
-  letter-spacing: -1px;
-  line-height: 1.05;
+  font-weight: var(--type-section-weight);
+  font-size: var(--type-section-size);
+  letter-spacing: var(--type-section-tracking);
+  line-height: var(--type-section-leading);
   color: var(--white);
 }
 
 .section-title-dark {
   font-family: var(--font-exo2);
-  font-weight: 800;
-  font-size: clamp(36px, 5vw, 56px);
-  letter-spacing: -1px;
-  line-height: 1.05;
+  font-weight: var(--type-section-weight);
+  font-size: var(--type-section-size);
+  letter-spacing: var(--type-section-tracking);
+  line-height: var(--type-section-leading);
   color: var(--navy-deep);
 }
 

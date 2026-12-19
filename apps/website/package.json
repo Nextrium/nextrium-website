@@ -13,6 +13,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "@nextrium/agents-engine": "*",
+    "@nextrium/applications-core": "*",
     "@nextrium/brand": "*",
     "@nextrium/contributions-core": "*",
     "@nextrium/email": "*",

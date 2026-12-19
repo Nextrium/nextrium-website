@@ -79,3 +79,18 @@ test('contributor portal admin is for admin and moderator only', () => {
   // The prefix must not catch the existing community projects page.
   assert.equal(isRestricted('/community-projects', 'community'), false)
 })
+
+test('modular application routes enforce per-role boundaries cleanly', () => {
+  assert.equal(isRestricted('/settings/modules', 'admin'), false)
+  assert.equal(isRestricted('/settings/modules', 'moderator'), true)
+  assert.equal(isRestricted('/settings/modules', 'community'), true)
+  assert.equal(isRestricted('/applications/events', 'community'), false)
+  assert.equal(isRestricted('/opportunities/events/new', 'community'), false)
+  assert.equal(isRestricted('/applications/pilots', 'community'), false)
+  assert.equal(isRestricted('/applications', 'community'), true)
+  assert.equal(isRestricted('/applications/jobs', 'community'), true)
+  assert.equal(isRestricted('/applications/contracts', 'community'), true)
+  assert.equal(isRestricted('/opportunities/contracts', 'community'), true)
+  assert.equal(isRestricted('/applications/events', 'content'), true)
+  assert.equal(isRestricted('/applications/events', 'member'), true)
+})

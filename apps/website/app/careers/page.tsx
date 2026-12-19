@@ -67,6 +67,7 @@ async function getExecutiveRoles(): Promise<Role[]> {
     .select('*')
     .eq('is_active', true)
     .gte('sort_order', 100)
+    .or(`closes_at.is.null,closes_at.gt.${new Date().toISOString()}`)
     .order('sort_order', { ascending: true })
   if (error || !data) return []
   return data
@@ -91,9 +92,9 @@ export default async function CareersPage() {
         .careers-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 60% at 90% 10%, rgba(219,103,39,0.09) 0%, transparent 55%), radial-gradient(ellipse 40% 50% at 5% 90%, rgba(34,193,122,0.06) 0%, transparent 50%); }
         .careers-hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 72px 72px; }
         .careers-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
-        .careers-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(48px, 8vw, 88px); line-height: 0.95; letter-spacing: -2.5px; color: var(--white); margin-bottom: 0; animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .careers-headline { font-family: var(--font-exo2); font-weight: var(--type-hero-weight); font-size: var(--type-hero-size); line-height: var(--type-hero-leading); letter-spacing: var(--type-hero-tracking); color: var(--white); margin-bottom: 0; animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
         .careers-headline em { font-style: normal; color: var(--orange); }
-        .careers-hero-desc { font-weight: 300; font-size: clamp(15px, 1.6vw, 18px); color: var(--grey-mid); line-height: 1.75; animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px; }
+        .careers-hero-desc { font-weight: var(--type-sub-weight); font-size: var(--type-sub-size); color: var(--grey-mid); line-height: var(--type-sub-leading); animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px; }
         .values-section { background: var(--off-white); padding: var(--section-py) 0; }
         .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--grey-light); }
         .value-card { background: var(--white); padding: 40px 32px; display: flex; flex-direction: column; gap: 14px; position: relative; }

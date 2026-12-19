@@ -93,7 +93,7 @@ export default async function ProductsPage() {
                     const ss = STATUS_STYLES[product.status]
                     return (
                       <tr key={product.slug}>
-                        <td style={{ color: 'var(--grey-dark)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{product.sort_order}</td>
+                        <td style={{ color: 'var(--grey-mid)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{product.sort_order}</td>
                         <td>
                           <div style={{ fontWeight: 500, color: 'var(--white)', marginBottom: '2px' }}>{product.name}</div>
                           <div style={{ fontSize: '11px', color: 'var(--grey-mid)' }}>{product.tagline}</div>

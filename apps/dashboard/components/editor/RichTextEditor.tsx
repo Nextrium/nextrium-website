@@ -170,9 +170,9 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
         .tiptap-editor th, .tiptap-editor td { border: 1px solid rgba(255,255,255,0.1); padding: 8px 12px; font-size: 13px; text-align: left; }
         .tiptap-editor th { background: rgba(255,255,255,0.06); color: var(--white); font-family: var(--font-mono, 'Space Mono', monospace); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
         .tiptap-editor .selectedCell { background: color-mix(in srgb, var(--orange) 10%, transparent); }
-        .tiptap-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--grey-dark); pointer-events: none; float: left; height: 0; }
+        .tiptap-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--grey-mid); pointer-events: none; float: left; height: 0; }
         .rte-footer { padding: 8px 16px; border-top: 1px solid rgba(255,255,255,0.06); background: var(--navy); display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
-        .rte-word-count { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-dark); }
+        .rte-word-count { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-mid); }
       `}</style>
 
       <div className="rte-wrap">

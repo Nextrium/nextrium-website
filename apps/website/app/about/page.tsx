@@ -107,15 +107,15 @@ export default function AboutPage() {
           display: grid; grid-template-columns: 1fr 1fr;
           gap: 80px; align-items: end;
         }
-        .about-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(36px, 5vw, 72px); line-height: 1.0; letter-spacing: -2px; color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .about-headline { font-family: var(--font-exo2); font-weight: var(--type-hero-weight); font-size: var(--type-hero-size); line-height: var(--type-hero-leading); letter-spacing: var(--type-hero-tracking); color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
         .about-headline em { font-style: normal; color: var(--orange); }
         .about-hero-right {
           animation: fadeUp 0.7s ease both; animation-delay: 0.25s;
           padding-bottom: 8px;
         }
         .about-hero-desc {
-          font-weight: 300; font-size: clamp(15px, 1.6vw, 18px);
-          color: var(--grey-mid); line-height: 1.75;
+          font-weight: var(--type-sub-weight); font-size: var(--type-sub-size);
+          color: var(--grey-mid); line-height: var(--type-sub-leading);
         }
         .story-section { background: var(--off-white); padding: var(--section-py) 0; }
         .story-grid {

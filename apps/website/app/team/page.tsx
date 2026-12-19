@@ -32,9 +32,9 @@ export default async function TeamPage() {
         .team-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 60% at 90% 10%, rgba(219,103,39,0.09) 0%, transparent 55%), radial-gradient(ellipse 40% 50% at 5% 90%, rgba(10,139,139,0.07) 0%, transparent 50%); }
         .team-hero-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.03; background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 72px 72px; }
         .team-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; }
-        .team-headline { font-family: var(--font-exo2); font-weight: 900; font-size: clamp(36px, 5vw, 72px); line-height: 1.0; letter-spacing: -2px; color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
+        .team-headline { font-family: var(--font-exo2); font-weight: var(--type-hero-weight); font-size: var(--type-hero-size); line-height: var(--type-hero-leading); letter-spacing: var(--type-hero-tracking); color: var(--white); animation: fadeUp 0.7s ease both; animation-delay: 0.1s; }
         .team-headline em { font-style: normal; color: var(--orange); }
-        .team-hero-desc { font-weight: 300; font-size: clamp(15px, 1.6vw, 18px); color: var(--grey-mid); line-height: 1.75; animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px; }
+        .team-hero-desc { font-weight: var(--type-sub-weight); font-size: var(--type-sub-size); color: var(--grey-mid); line-height: var(--type-sub-leading); animation: fadeUp 0.7s ease both; animation-delay: 0.25s; padding-bottom: 8px; }
 
         .team-section { background: var(--navy-deep); padding: 80px 0; }
         .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: var(--navy-deep); }

@@ -232,7 +232,7 @@ export default function EmailComposeClient({
         .recipient-row input { accent-color: var(--orange); cursor: pointer; }
         .recipient-already-sent { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; background: color-mix(in srgb, var(--success) 8%, transparent); border: 1px solid color-mix(in srgb, var(--success) 25%, transparent); color: var(--success); white-space: nowrap; flex-shrink: 0; }
         .recipient-name { font-size: 12px; color: var(--white); }
-        .recipient-email { font-size: 10px; color: var(--grey-dark); }
+        .recipient-email { font-size: 10px; color: var(--grey-mid); }
         .recipient-actions { display: flex; gap: 8px; margin-bottom: 10px; }
         .recipient-action-btn { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); background: none; border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent); padding: 6px 10px; cursor: pointer; }
         .manual-textarea { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 13px; padding: 10px 12px; outline: none; width: 100%; min-height: 140px; resize: vertical; }
@@ -367,7 +367,7 @@ export default function EmailComposeClient({
 
           <div className="compose-label">
             <span>Message</span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', color: 'var(--grey-dark)', textTransform: 'none', letterSpacing: 'normal' }}>Variables: {'{{name}}'} · {'{{role}}'} · {'{{email}}'}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', color: 'var(--grey-mid)', textTransform: 'none', letterSpacing: 'normal' }}>Variables: {'{{name}}'} · {'{{role}}'} · {'{{email}}'}</span>
           </div>
           <RichTextEditor content={message} onChange={setMessage} placeholder={`Hi {{name}}, write your message here...`} imageFolder="email" />
 
@@ -377,7 +377,7 @@ export default function EmailComposeClient({
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--grey-dark)' }}>File uploads</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--grey-mid)' }}>File uploads</div>
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', alignSelf: 'flex-start', background: 'none', border: '1px solid color-mix(in srgb, var(--orange) 30%, transparent)', color: 'var(--orange)', padding: '6px 12px', cursor: 'pointer', fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 + Attach files
                 <input

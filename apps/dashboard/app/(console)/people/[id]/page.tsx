@@ -97,7 +97,7 @@ export default async function PersonProfilePage({ params }: { params: Promise<{ 
         .profile-handle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
         .profile-handle-label { color: var(--grey-mid); }
         .profile-handle-value { color: var(--off-white); }
-        .profile-empty { font-size: 13px; color: var(--grey-dark); }
+        .profile-empty { font-size: 13px; color: var(--grey-mid); }
         .profile-edit-link { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); text-decoration: none; border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent); padding: 8px 14px; }
         .profile-edit-link:hover { background: color-mix(in srgb, var(--orange) 8%, transparent); }
       `}</style>

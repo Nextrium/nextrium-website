@@ -66,7 +66,7 @@ export default function CoverImageUpload({
           min-width: 0;
         }
         .cover-upload-input:focus { border-color: var(--orange); }
-        .cover-upload-input::placeholder { color: var(--grey-dark); }
+        .cover-upload-input::placeholder { color: var(--grey-mid); }
         .cover-upload-btn {
           font-family: var(--font-mono); font-size: 9px;
           letter-spacing: 0.12em; text-transform: uppercase;

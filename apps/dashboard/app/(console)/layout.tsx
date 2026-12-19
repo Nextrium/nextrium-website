@@ -1,5 +1,6 @@
 import DashboardShell from '@/components/dashboard/DashboardShell'
 import { getDashboardRole } from '@/lib/dashboard/getRole'
+import { loadApplicationModules } from '@/lib/applications/store'
 import { brand } from '@nextrium/brand'
 
 export const metadata = {
@@ -11,6 +12,15 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const role = await getDashboardRole()
-  return <DashboardShell role={role}>{children}</DashboardShell>
+  const [role, { modules }] = await Promise.all([
+    getDashboardRole(),
+    loadApplicationModules(),
+  ])
+  const appModules = modules.map((m) => ({
+    key: m.key,
+    pluralLabel: m.plural_label,
+    isEnabled: m.is_enabled,
+    allowedRoles: m.allowed_roles,
+  }))
+  return <DashboardShell role={role} appModules={appModules}>{children}</DashboardShell>
 }

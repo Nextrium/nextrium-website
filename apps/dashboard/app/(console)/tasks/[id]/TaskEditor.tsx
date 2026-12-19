@@ -306,7 +306,7 @@ export default function TaskEditor({ task, members, hasSubmission, submission = 
         .task-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 24px; }
         .task-field { display: flex; flex-direction: column; gap: 8px; }
         .task-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); }
-        .task-hint { font-size: 11px; color: var(--grey-dark); }
+        .task-hint { font-size: 11px; color: var(--grey-mid); }
         .task-input, .task-select { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; }
         .task-input:focus, .task-select:focus { border-color: var(--orange); }
         .task-select:disabled { opacity: 0.6; cursor: not-allowed; }

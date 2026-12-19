@@ -5,25 +5,10 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import NTMark from '@nextrium/brand/Mark'
 import { useDashboard } from './DashboardContext'
+import ApplicationsNavGroup, { type SidebarModuleItem } from './ApplicationsNavGroup'
 import type { DashboardRole } from '@/lib/dashboard/getRole'
 import { roleBadgeLabel } from '@/lib/dashboard/roleBadge'
 import { brand } from '@nextrium/brand'
-
-// Sub-navigation shown under a nav item while on that page — real links
-// (a query param) rather than in-page tab state, so a specific view is
-// bookmarkable and reachable straight from the sidebar without scrolling.
-const APPLICATIONS_SUB_ITEMS = [
-  { label: 'All',         value: 'all' },
-  { label: 'Pending',     value: 'pending' },
-  { label: 'Reviewed',    value: 'reviewed' },
-  { label: 'Shortlisted', value: 'shortlisted' },
-  { label: 'Accepted',    value: 'accepted' },
-  { label: 'Rejected',       value: 'rejected' },
-  { label: 'Rebuttals',      value: 'rebuttal' },
-  { label: 'Human Reviewed', value: 'human-reviewed' },
-  { label: 'Track Review',   value: 'track-review' },
-  { label: 'Archived',       value: 'archived' },
-]
 
 const PEOPLE_SUB_ITEMS = [
   { label: 'Staff',                 value: 'staff' },
@@ -58,6 +43,7 @@ const ALL_NAV_GROUPS = [
       { label: 'Products',           href: '/products',           icon: '◈', roles: ['admin', 'content', 'moderator'] as DashboardRole[] },
       { label: 'Events',             href: '/events',             icon: '◉', roles: ['admin', 'content', 'community', 'moderator'] as DashboardRole[] },
       { label: 'Roles',              href: '/roles',              icon: '◎', roles: ['admin', 'moderator'] as DashboardRole[] },
+      { label: 'Opportunities',      href: '/opportunities',      icon: '◫', roles: ['admin', 'moderator', 'community'] as DashboardRole[], isOpportunities: true },
       { label: 'Community Projects', href: '/community-projects', icon: '◈', roles: ['admin', 'content', 'community', 'moderator'] as DashboardRole[] },
       // Public-facing bios CMS (nextrium.org/team) — distinct from the
       // internal staff/member directory below, which is a different nav
@@ -92,9 +78,9 @@ const ALL_NAV_GROUPS = [
   },
   {
     label: 'Inbox',
-    roles: ['admin', 'moderator'] as DashboardRole[],
+    roles: ['admin', 'moderator', 'community'] as DashboardRole[],
     items: [
-      { label: 'Applications', href: '/applications', icon: '◐', roles: ['admin', 'moderator'] as DashboardRole[], subItems: APPLICATIONS_SUB_ITEMS, subQueryKey: 'status' },
+      { label: 'Applications', href: '/applications', icon: '◐', roles: ['admin', 'moderator', 'community'] as DashboardRole[], isApplications: true },
       { label: 'Contact',      href: '/contact',      icon: '◑', roles: ['admin', 'moderator'] as DashboardRole[] },
       { label: 'Send Email',   href: '/email',        icon: '✉', roles: ['admin', 'moderator'] as DashboardRole[] },
       { label: 'AI Engine',    href: '/ai-engine',    icon: '⚡', roles: ['admin', 'moderator'] as DashboardRole[] },
@@ -105,23 +91,34 @@ const ALL_NAV_GROUPS = [
     label: 'Settings',
     roles: ['admin'] as DashboardRole[],
     items: [
+      { label: 'Application Modules', href: '/settings/modules', icon: '⊞', roles: ['admin'] as DashboardRole[] },
       { label: 'Team Access', href: '/settings/team', icon: '◈', roles: ['admin'] as DashboardRole[] },
       { label: 'Discord Rules', href: '/settings/automations', icon: '⚙', roles: ['admin'] as DashboardRole[] },
     ],
   },
 ]
 
-export default function Sidebar({ role }: { role: DashboardRole }) {
+export default function Sidebar({ role, appModules = [] }: { role: DashboardRole; appModules?: SidebarModuleItem[] }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const { sidebarOpen, closeSidebar } = useDashboard()
   const badge = roleBadgeLabel(role)
 
+  const opportunitySubPages = [
+    ...((role === 'admin' || role === 'moderator') ? [{ label: 'Jobs', href: '/roles', roles: ['admin', 'moderator'] as DashboardRole[] }] : []),
+    ...appModules
+      .filter((m) => m.key !== 'jobs' && m.isEnabled && (role === 'admin' || m.allowedRoles.includes(role)))
+      .map((m) => ({ label: m.pluralLabel, href: `/opportunities/${m.key}`, roles: [role] })),
+  ]
+
   // Which sub-nav'd item (by href) is currently expanded — generalized from
   // a single Applications-only boolean so any item can carry sub-items.
   const activeSubNavHref = ALL_NAV_GROUPS
     .flatMap((g) => g.items)
-    .find((item: any) => (item.subItems || item.subPages) && (pathname === item.href || pathname.startsWith(item.href + '/')))
+    .find((item: any) =>
+      (item.subItems || item.subPages || item.isApplications || item.isOpportunities) &&
+      (pathname === item.href || pathname.startsWith(item.href + '/') || (item.isOpportunities && pathname.startsWith('/roles'))),
+    )
     ?.href ?? null
   const [openSubNavHref, setOpenSubNavHref] = useState<string | null>(activeSubNavHref)
 
@@ -138,7 +135,9 @@ export default function Sidebar({ role }: { role: DashboardRole }) {
       items: group.items
         .filter((item) => item.roles.includes(role))
         .map((item: any) => (item.href === '/people' && role !== 'admin' ? { ...item, subItems: undefined } : item))
-        .map((item: any) => (item.subPages ? { ...item, subPages: item.subPages.filter((p: { roles: DashboardRole[] }) => p.roles.includes(role)) } : item)),
+        .map((item: any) => (item.isOpportunities ? { ...item, subPages: opportunitySubPages } : item))
+        .map((item: any) => (item.subPages ? { ...item, subPages: item.subPages.filter((p: { roles: DashboardRole[] }) => p.roles.includes(role)) } : item))
+        .filter((item: any) => !item.isOpportunities || item.subPages.length > 0),
     }))
     .filter((group) => group.roles.includes(role) && group.items.length > 0)
 
@@ -160,7 +159,7 @@ export default function Sidebar({ role }: { role: DashboardRole }) {
            regardless of how long the nav (with sub-navs open) gets. */
         .sidebar-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 0; }
         .sidebar-group { margin-bottom: 8px; }
-        .sidebar-group-label { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey-dark); padding: 8px 20px 4px; }
+        .sidebar-group-label { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey-mid); padding: 8px 20px 4px; }
         .sidebar-item-row {
           display: flex; align-items: center; justify-content: space-between;
           border-left: 2px solid transparent; margin: 1px 0;
@@ -220,6 +219,17 @@ export default function Sidebar({ role }: { role: DashboardRole }) {
                 const hasSubItems = !!item.subItems?.length
                 const isOpen = openSubNavHref === item.href
                 const activeSubValue = searchParams.get(item.subQueryKey ?? 'status') ?? item.subItems?.[0]?.value
+                if (item.isApplications) {
+                  return (
+                    <ApplicationsNavGroup
+                      key={item.href}
+                      role={role}
+                      modules={appModules}
+                      isOpen={isOpen}
+                      onToggle={() => setOpenSubNavHref((v) => (v === item.href ? null : item.href))}
+                    />
+                  )
+                }
                 if (item.subPages?.length) {
                   // A dropdown of separate pages (Contributor portal): every entry is a plain link.
                   const current = activeSubPage(pathname, item.subPages)

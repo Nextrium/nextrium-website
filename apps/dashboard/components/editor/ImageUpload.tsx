@@ -75,7 +75,7 @@ export default function ImageUpload({ onInsert, onClose, folder = 'posts' }: Ima
         .img-drop-zone.drag-over { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 6%, transparent); }
         .img-drop-zone:hover { border-color: rgba(255,255,255,0.2); }
         .img-drop-label { font-size: 13px; color: var(--grey-mid); margin-bottom: 8px; }
-        .img-drop-hint { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-dark); }
+        .img-drop-hint { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-mid); }
         .img-drop-btn { display: inline-block; margin-top: 12px; font-family: var(--font-mono, 'Space Mono', monospace); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 8px 16px; border: 1px solid rgba(255,255,255,0.15); color: var(--grey-mid); cursor: pointer; background: none; transition: all 0.15s ease; }
         .img-drop-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
         .img-preview { margin-top: 12px; position: relative; }
@@ -84,7 +84,7 @@ export default function ImageUpload({ onInsert, onClose, folder = 'posts' }: Ima
         .img-url-row { display: flex; gap: 8px; }
         .img-url-input { flex: 1; background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-size: 13px; padding: 10px 14px; outline: none; transition: border-color 0.15s ease; }
         .img-url-input:focus { border-color: var(--orange); }
-        .img-url-input::placeholder { color: var(--grey-dark); }
+        .img-url-input::placeholder { color: var(--grey-mid); }
         .img-url-btn { background: var(--orange); color: var(--white); border: none; font-size: 12px; padding: 10px 20px; cursor: pointer; white-space: nowrap; transition: background 0.15s ease; }
         .img-url-btn:hover { background: var(--orange-f); }
         .img-error { margin-top: 8px; font-size: 12px; color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent); border: 1px solid color-mix(in srgb, var(--error) 20%, transparent); padding: 8px 12px; }

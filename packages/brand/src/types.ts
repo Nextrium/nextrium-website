@@ -51,7 +51,9 @@ export interface BrandConfig {
     defaultSignatureTitle: string
   }
   community: { discordServer: string }
-  /** CSS custom properties written to :root by each app (token names are platform-wide). */
+  /** CSS colour tokens written to :root by each app (token names are platform-wide). */
   colors: Record<string, string>
+  /** CSS typography tokens written to :root by each app so every page shares one type scale. */
+  typography: Record<string, string>
   Mark: ComponentType<MarkProps>
 }

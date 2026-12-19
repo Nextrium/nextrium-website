@@ -74,7 +74,7 @@ export default async function CommunityProjectsPage() {
                 <tbody>
                   {projects.map((project) => (
                     <tr key={project.slug}>
-                      <td style={{ color: 'var(--grey-dark)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{project.sort_order}</td>
+                      <td style={{ color: 'var(--grey-mid)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{project.sort_order}</td>
                       <td>
                         <div style={{ fontWeight: 500, color: 'var(--white)' }}>{project.name}</div>
                       </td>

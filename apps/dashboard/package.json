@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@nextrium/agents-engine": "*",
+    "@nextrium/applications-core": "*",
     "@nextrium/brand": "*",
     "@nextrium/contributions-core": "*",
     "@nextrium/email": "*",
