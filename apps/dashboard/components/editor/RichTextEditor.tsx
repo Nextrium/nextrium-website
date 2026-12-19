@@ -12,9 +12,11 @@ import Underline from '@tiptap/extension-underline'
 import Highlight from '@tiptap/extension-highlight'
 import Youtube from '@tiptap/extension-youtube'
 import { Placeholder } from '@tiptap/extensions'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { looksLikeMarkdown, markdownToHtml } from '@nextrium/utils/markdown'
 import { normalizeUrl } from '@nextrium/utils/normalizeUrl'
 import ImageUpload from './ImageUpload'
+import MarkdownPastePopover from './MarkdownPastePopover'
 import { color } from '@nextrium/brand'
 
 interface RichTextEditorProps {
@@ -55,6 +57,8 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
   const [linkUrl,          setLinkUrl]          = useState('')
   const [showYoutubeInput, setShowYoutubeInput] = useState(false)
   const [youtubeUrl,       setYoutubeUrl]       = useState('')
+  const [showMdInput,      setShowMdInput]      = useState(false)
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null)
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -82,8 +86,22 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
     onUpdate: (props: { editor: { getHTML: () => string } }) => onChange(props.editor.getHTML()),
     editorProps: {
       attributes: { class: 'tiptap-editor' },
+      handlePaste: (_view, event) => {
+        const html = event.clipboardData?.getData('text/html') ?? ''
+        const text = event.clipboardData?.getData('text/plain') ?? ''
+        if (!html && looksLikeMarkdown(text) && editorRef.current) {
+          event.preventDefault()
+          editorRef.current.chain().focus().insertContent(markdownToHtml(text)).run()
+          return true
+        }
+        return false
+      },
     },
   })
+
+  useEffect(() => {
+    editorRef.current = editor
+  }, [editor])
 
   const insertImage = useCallback((url: string) => {
     if (!editor) return
@@ -232,6 +250,13 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
           <ToolbarButton onClick={() => { setShowImageUpload(!showImageUpload); setShowLinkInput(false); setShowYoutubeInput(false) }} title="Insert image" active={showImageUpload}>🖼</ToolbarButton>
           <ToolbarButton onClick={() => { setShowYoutubeInput(!showYoutubeInput); setShowLinkInput(false); setShowImageUpload(false) }} title="Embed YouTube" active={showYoutubeInput}>▶</ToolbarButton>
           <ToolbarButton onClick={insertTable} title="Insert table">⊞</ToolbarButton>
+          <ToolbarButton
+            onClick={() => { setShowMdInput(!showMdInput); setShowLinkInput(false); setShowYoutubeInput(false); setShowImageUpload(false) }}
+            active={showMdInput}
+            title="Paste Markdown (.md)"
+          >
+            MD
+          </ToolbarButton>
           {editor.isActive('table') && (
             <>
               <ToolbarButton onClick={() => editor.chain().focus().addColumnAfter().run()} title="Add column">+col</ToolbarButton>
@@ -268,6 +293,13 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
 
         {showImageUpload && (
           <ImageUpload onInsert={insertImage} onClose={() => setShowImageUpload(false)} folder={imageFolder} />
+        )}
+
+        {showMdInput && (
+          <MarkdownPastePopover
+            onInsertHtml={(html) => editor.chain().focus().insertContent(html).run()}
+            onClose={() => setShowMdInput(false)}
+          />
         )}
 
         <EditorContent editor={editor} />

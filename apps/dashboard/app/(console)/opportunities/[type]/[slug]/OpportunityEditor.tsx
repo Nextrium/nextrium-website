@@ -4,13 +4,15 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/dashboard/Header'
 import CoverImageUpload from '@/components/dashboard/CoverImageUpload'
+import PublishPreviewModal from '@/components/editor/PublishPreviewModal'
 import RichTextEditor from '@/components/editor/RichTextEditor'
 import { EMPTY_BUDGET, type BudgetConfig } from '@nextrium/applications-core/budget'
 import { MODULE_PRESETS, type ApplicationModuleRecord, type IntakeModuleKey } from '@nextrium/applications-core/modules'
-import { slugifyOpportunity, type CustomQuestion, type OpportunityRecord } from '@nextrium/applications-core/opportunity'
+import { formatClosingDate, slugifyOpportunity, type CustomQuestion, type OpportunityRecord } from '@nextrium/applications-core/opportunity'
 import { deleteOpportunity, saveOpportunity } from '../../actions'
 import BudgetEditorSection from './BudgetEditorSection'
 import CustomQuestionsEditor from './CustomQuestionsEditor'
+import OpportunityPreviewSidebar from './OpportunityPreviewSidebar'
 
 interface LinkOption {
   slug: string
@@ -47,6 +49,7 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   async function handleSave(isPublished: boolean) {
     setBusy(isPublished ? 'publish' : 'draft')
@@ -131,6 +134,9 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
         action={
           <div className="oe-actions">
             {!isNew && <button type="button" className="dash-edit-link danger" disabled={!!busy} onClick={handleDelete}>Delete</button>}
+            <button type="button" className="dash-edit-link" disabled={!!busy} onClick={() => setPreviewOpen(true)}>
+              Preview
+            </button>
             <button type="button" className="dash-edit-link" disabled={!!busy} onClick={() => handleSave(false)}>
               {busy === 'draft' ? 'Saving…' : 'Save draft'}
             </button>
@@ -222,6 +228,33 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
           </div>
         </div>
       </div>
+
+      <PublishPreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        eyebrow={moduleConfig.label}
+        title={title}
+        summary={summary}
+        publicPath={`/apply/${moduleKey}/${slug || 'your-slug'}`}
+        coverImageUrl={coverImageUrl || null}
+        bodyHtml={description}
+        meta={[
+          { label: 'Status', value: opportunity?.is_published ? 'Open' : 'Draft preview' },
+          { label: 'Closes', value: closesAt ? formatClosingDate(`${closesAt}T23:59:59Z`) : 'Open until filled' },
+          ...(location.trim() ? [{ label: 'Location', value: location.trim() }] : []),
+          ...(timeline.trim() ? [{ label: 'Timeline', value: timeline.trim() }] : []),
+          ...(capacity.trim() ? [{ label: 'Slots', value: capacity.trim() }] : []),
+        ]}
+        sidebar={
+          <OpportunityPreviewSidebar
+            budget={budget}
+            outcomes={expectedOutcomes.split('\n').map((s) => s.trim()).filter(Boolean)}
+            customQuestions={customQuestions}
+            terms={termsPoints.split('\n').map((s) => s.trim()).filter(Boolean)}
+            teamIntake={moduleConfig.features.teamIntake === true}
+          />
+        }
+      />
     </>
   )
 }
