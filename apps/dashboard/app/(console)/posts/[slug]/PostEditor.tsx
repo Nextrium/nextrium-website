@@ -171,10 +171,10 @@ export default function PostEditor({ post }: PostEditorProps) {
         .editor-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); }
         .editor-input { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; transition: border-color 0.15s ease; }
         .editor-input:focus { border-color: var(--orange); }
-        .editor-input::placeholder { color: var(--grey-dark); }
+        .editor-input::placeholder { color: var(--grey-mid); }
         .editor-textarea { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); color: var(--off-white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; resize: vertical; min-height: 80px; line-height: 1.6; transition: border-color 0.15s ease; }
         .editor-textarea:focus { border-color: var(--orange); }
-        .editor-textarea::placeholder { color: var(--grey-dark); }
+        .editor-textarea::placeholder { color: var(--grey-mid); }
         .editor-select { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; cursor: pointer; transition: border-color 0.15s ease; }
         .editor-select:focus { border-color: var(--orange); }
         .editor-panel { background: var(--navy); border: 1px solid rgba(255,255,255,0.06); padding: 20px; display: flex; flex-direction: column; gap: 16px; }

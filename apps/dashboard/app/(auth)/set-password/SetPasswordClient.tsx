@@ -81,12 +81,12 @@ export default function SetPasswordClient() {
         .setpw-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); }
         .setpw-input { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 12px 16px; outline: none; width: 100%; transition: border-color 0.15s ease; }
         .setpw-input:focus { border-color: var(--orange); }
-        .setpw-input::placeholder { color: var(--grey-dark); }
+        .setpw-input::placeholder { color: var(--grey-mid); }
         .setpw-error { font-size: 12px; color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent); border: 1px solid color-mix(in srgb, var(--error) 20%, transparent); padding: 10px 14px; }
         .setpw-submit { background: var(--orange); color: var(--white); border: 1px solid var(--orange); padding: 14px 24px; font-family: var(--font-dm); font-size: 14px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: space-between; transition: background 0.15s ease; }
         .setpw-submit:hover:not(:disabled) { background: var(--orange-f); }
         .setpw-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-        .setpw-note { font-size: 12px; color: var(--grey-dark); line-height: 1.6; }
+        .setpw-note { font-size: 12px; color: var(--grey-mid); line-height: 1.6; }
       `}</style>
 
       <div className="setpw-page">

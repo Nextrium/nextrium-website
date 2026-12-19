@@ -1,9 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { brand } from '@nextrium/brand'
 import SectionTag from '@/components/shared/SectionTag'
 
 type Subject = 'services' | 'partnership' | 'investment' | 'press' | 'general'
+
+const VALID_SUBJECTS: Subject[] = ['services', 'partnership', 'investment', 'press', 'general']
 
 const SUBJECTS: { value: Subject; label: string }[] = [
   { value: 'services',    label: 'I want to build something'        },
@@ -14,16 +17,19 @@ const SUBJECTS: { value: Subject; label: string }[] = [
 ]
 
 const CONTACT_INFO = [
-  { label: 'Email',    value: 'hello@nextrium.org',    href: 'mailto:hello@nextrium.org'      },
-  { label: 'Website',  value: 'nextrium.org',               href: 'https://nextrium.org'                },
-  { label: 'GitHub',   value: 'github.com/Next-Trend-Lab', href: 'https://github.com/Next-Trend-Lab'   },
-  { label: 'Location', value: 'Lagos, Nigeria',             href: null                                  },
+  { label: 'Email',    value: brand.emails.hello,          href: `mailto:${brand.emails.hello}` },
+  { label: 'Website',  value: brand.urls.websiteDisplay,   href: brand.urls.website             },
+  { label: 'GitHub',   value: 'github.com/Nextrium',       href: 'https://github.com/Nextrium'  },
+  { label: 'Location', value: brand.address.short,         href: null                           },
 ]
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error'
 
-export default function ContactClient() {
-  const [subject, setSubject] = useState<Subject>('general')
+export default function ContactClient({ initialSubject }: { initialSubject?: string }) {
+  const startingSubject: Subject = initialSubject && (VALID_SUBJECTS as string[]).includes(initialSubject)
+    ? (initialSubject as Subject)
+    : 'general'
+  const [subject, setSubject] = useState<Subject>(startingSubject)
   const [formState, setFormState] = useState<FormState>('idle')
 
   async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
@@ -406,7 +412,7 @@ export default function ContactClient() {
               <p className="other-way-desc">
                 Our products are being built in the open. Follow along on GitHub and contribute if you see something you can improve.
               </p>
-              <a href="https://github.com/Next-Trend-Lab" target="_blank" rel="noopener noreferrer" className="other-way-link">
+              <a href="https://github.com/Nextrium" target="_blank" rel="noopener noreferrer" className="other-way-link">
                 View on GitHub →
               </a>
             </div>

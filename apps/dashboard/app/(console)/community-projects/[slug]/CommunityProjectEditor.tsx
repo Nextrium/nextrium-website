@@ -211,7 +211,7 @@ export default function CommunityProjectEditor({ project }: { project: any }) {
               <input className="editor-input" type="text"
                 placeholder="Agriculture, Data, Cardano"
                 value={tags} onChange={(e) => setTags(e.target.value)} />
-              <span style={{ fontSize: '11px', color: 'var(--grey-dark)' }}>Comma separated</span>
+              <span style={{ fontSize: '11px', color: 'var(--grey-mid)' }}>Comma separated</span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>

@@ -8,11 +8,12 @@ export const metadata = {
     'Get in touch with NexTrium. Tell us what you are building and we will respond within two business days.',
 }
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ subject?: string }> }) {
+  const { subject } = await searchParams
   return (
     <>
       <Navbar />
-      <ContactClient />
+      <ContactClient initialSubject={subject} />
       <Footer />
     </>
   )

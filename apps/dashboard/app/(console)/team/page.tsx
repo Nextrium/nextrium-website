@@ -73,7 +73,7 @@ export default async function TeamPage() {
                 <tbody>
                   {members.map((member) => (
                     <tr key={member.slug}>
-                      <td style={{ color: 'var(--grey-dark)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{member.sort_order}</td>
+                      <td style={{ color: 'var(--grey-mid)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{member.sort_order}</td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                           <div className="member-avatar">

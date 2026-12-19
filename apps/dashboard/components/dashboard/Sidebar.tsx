@@ -160,7 +160,7 @@ export default function Sidebar({ role }: { role: DashboardRole }) {
            regardless of how long the nav (with sub-navs open) gets. */
         .sidebar-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 0; }
         .sidebar-group { margin-bottom: 8px; }
-        .sidebar-group-label { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey-dark); padding: 8px 20px 4px; }
+        .sidebar-group-label { font-family: var(--font-mono, 'Space Mono', monospace); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey-mid); padding: 8px 20px 4px; }
         .sidebar-item-row {
           display: flex; align-items: center; justify-content: space-between;
           border-left: 2px solid transparent; margin: 1px 0;

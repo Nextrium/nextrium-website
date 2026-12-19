@@ -2,57 +2,83 @@ import { NextResponse } from 'next/server'
 import { createServiceClient } from '@nextrium/supabase/server'
 import { brand } from '@nextrium/brand'
 import { buildContactEmail } from '@/lib/contactEmail'
+import { checkRateLimit, cleanText, getClientIp, isValidEmail } from '@/lib/intakeGuard'
+
+const ALLOWED_SUBJECTS = ['services', 'partnership', 'investment', 'press', 'general'] as const
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { first_name, last_name, email, organisation, subject_type, message } = body
+    const ip = getClientIp(request)
+    const rate = checkRateLimit(`contact:${ip}`, 8, 10 * 60_000)
+    if (!rate.ok) {
+      return NextResponse.json(
+        { error: 'Too many messages. Please wait a few minutes and try again.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } },
+      )
+    }
 
-    if (!first_name?.trim()) return NextResponse.json({ error: 'First name is required.' }, { status: 400 })
-    if (!last_name?.trim())  return NextResponse.json({ error: 'Last name is required.' },  { status: 400 })
-    if (!email?.trim())      return NextResponse.json({ error: 'Email is required.' },       { status: 400 })
-    if (!message?.trim())    return NextResponse.json({ error: 'Message is required.' },     { status: 400 })
+    const body = await request.json()
+    const first_name = cleanText(body?.first_name)
+    const last_name = cleanText(body?.last_name)
+    const email = cleanText(body?.email)
+    const organisation = cleanText(body?.organisation)
+    const message = cleanText(body?.message)
+    const rawSubject = cleanText(body?.subject_type)
+    const subject_type = (ALLOWED_SUBJECTS as readonly string[]).includes(rawSubject) ? rawSubject : 'general'
+
+    if (!first_name) return NextResponse.json({ error: 'First name is required.' }, { status: 400 })
+    if (!last_name) return NextResponse.json({ error: 'Last name is required.' }, { status: 400 })
+    if (!isValidEmail(email)) return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 })
+    if (!message) return NextResponse.json({ error: 'Message is required.' }, { status: 400 })
+    if (first_name.length > 100 || last_name.length > 100 || organisation.length > 200 || message.length > 5000) {
+      return NextResponse.json({ error: 'One or more fields are too long.' }, { status: 400 })
+    }
 
     const supabase = createServiceClient()
     const { error: dbError } = await (supabase.from('contact_submissions') as any).insert({
-      first_name:   first_name.trim(),
-      last_name:    last_name.trim(),
-      email:        email.trim(),
-      organisation: organisation?.trim() || null,
-      subject_type: subject_type ?? 'general',
-      message:      message.trim(),
-      status:       'new',
+      first_name,
+      last_name,
+      email,
+      organisation: organisation || null,
+      subject_type,
+      message,
+      status: 'new',
     })
 
     if (dbError) throw new Error(dbError.message)
 
-    const notification = buildContactEmail({
-      firstName: first_name,
-      lastName: last_name,
-      email,
-      organisation,
-      subjectType: subject_type,
-      message,
-    })
+    // Best-effort notification so a transient email outage never returns 500 after saving.
+    try {
+      const notification = buildContactEmail({
+        firstName: first_name,
+        lastName: last_name,
+        email,
+        organisation,
+        subjectType: subject_type,
+        message,
+      })
 
-    const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key':      process.env.BREVO_API_KEY!,
-      },
-      body: JSON.stringify({
-        sender:  { name: `${brand.styledName} Website`, email: process.env.BREVO_SENDER_EMAIL! },
-        to:      [{ email: brand.emails.hello, name: brand.styledName }],
-        replyTo: { email: email.trim(), name: notification.replyName },
-        subject: notification.subject,
-        htmlContent: notification.html,
-      }),
-    })
+      const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'api-key': process.env.BREVO_API_KEY!,
+        },
+        body: JSON.stringify({
+          sender: { name: `${brand.styledName} Website`, email: process.env.BREVO_SENDER_EMAIL! },
+          to: [{ email: brand.emails.hello, name: brand.styledName }],
+          replyTo: { email, name: notification.replyName },
+          subject: notification.subject,
+          htmlContent: notification.html,
+        }),
+      })
 
-    if (!brevoRes.ok) {
-      const brevoError = await brevoRes.json()
-      console.error('Brevo error:', brevoError)
+      if (!brevoRes.ok) {
+        const brevoError = await brevoRes.json()
+        console.error('Brevo error:', brevoError)
+      }
+    } catch (emailErr) {
+      console.error('Contact notification email failed:', emailErr)
     }
 
     return NextResponse.json({ success: true })

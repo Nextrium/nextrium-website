@@ -80,7 +80,7 @@ export default function LoginClient({ message, error: initialError }: { message?
           transition: border-color 0.15s ease;
         }
         .login-input:focus { border-color: var(--orange); }
-        .login-input::placeholder { color: var(--grey-dark); }
+        .login-input::placeholder { color: var(--grey-mid); }
         .login-error {
           font-size: 12px; color: var(--error);
           background: color-mix(in srgb, var(--error) 8%, transparent); border: 1px solid color-mix(in srgb, var(--error) 20%, transparent);

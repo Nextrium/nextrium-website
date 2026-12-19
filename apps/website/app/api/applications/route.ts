@@ -3,6 +3,7 @@ import { createServiceClient } from '@nextrium/supabase/server'
 import { normalizeUrl } from '@nextrium/utils/normalizeUrl'
 import { brand } from '@nextrium/brand'
 import { checkCvFile, type CheckedCv } from '@/lib/cvFile'
+import { checkRateLimit, cleanText, getClientIp, isHttpUrl, isValidEmail, singleLine } from '@/lib/intakeGuard'
 
 const C = brand.colors
 
@@ -18,6 +19,15 @@ function h(value: string): string {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request)
+    const rate = checkRateLimit(`applications:${ip}`, 10, 10 * 60_000)
+    if (!rate.ok) {
+      return NextResponse.json(
+        { error: 'Too many submissions. Please wait a few minutes and try again.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } },
+      )
+    }
+
     const contentType = request.headers.get('content-type') ?? ''
     let name = '', email = '', role_id = '', role_title = '', cover_note = '', cv_url = ''
 
@@ -69,8 +79,43 @@ export async function POST(request: Request) {
       cover_note = body.cover_note ?? ''
     }
 
-    if (!name.trim())  return NextResponse.json({ error: 'Name is required.' },  { status: 400 })
-    if (!email.trim()) return NextResponse.json({ error: 'Email is required.' }, { status: 400 })
+    const safeName = cleanText(name)
+    const safeEmail = cleanText(email)
+    const safeRoleId = cleanText(role_id)
+    const safeRoleTitle = cleanText(role_title)
+    const safeCoverNote = cleanText(cover_note)
+    const safePhone = cleanText(phone)
+    const safeLocation = cleanText(location)
+    const safeCurrent = cleanText(currently_building)
+
+    if (!safeName) return NextResponse.json({ error: 'Name is required.' }, { status: 400 })
+    if (safeName.length > 200) return NextResponse.json({ error: 'Name is too long.' }, { status: 400 })
+    if (!isValidEmail(safeEmail)) return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 })
+    if (safeRoleId.length > 100 || safeRoleTitle.length > 200) return NextResponse.json({ error: 'Role details are too long.' }, { status: 400 })
+    if (safeCoverNote.length > 10000 || safeCurrent.length > 5000) return NextResponse.json({ error: 'Written response is too long.' }, { status: 400 })
+    if (safePhone.length > 40 || safeLocation.length > 200) return NextResponse.json({ error: 'Contact details are too long.' }, { status: 400 })
+
+    const safeLink = (raw: string): string | null => {
+      const cleaned = cleanText(raw)
+      if (!cleaned) return null
+      if (cleaned.length > 500) return null
+      const normalized = normalizeUrl(cleaned)
+      return isHttpUrl(normalized) ? normalized : null
+    }
+    const cleanProjectLinks = project_links
+      .slice(0, 3)
+      .map((l) => ({ url: safeLink(l.url) ?? '', description: cleanText(l.description).slice(0, 500) }))
+      .filter((l) => l.url)
+
+    name = safeName
+    email = safeEmail
+    role_id = safeRoleId
+    role_title = safeRoleTitle
+    cover_note = safeCoverNote
+    phone = safePhone
+    location = safeLocation
+    currently_building = safeCurrent
+    project_links = cleanProjectLinks
 
     let cvBytes: Buffer | null = null
     let checkedCv: CheckedCv | null = null
@@ -149,11 +194,11 @@ export async function POST(request: Request) {
       cv_url:              cv_url     || null,
       phone:               phone.trim()               || null,
       location:            location.trim()             || null,
-      linkedin_url:        normalizeUrl(linkedin_url)         || null,
-      portfolio_url:       normalizeUrl(portfolio_url)        || null,
-      github_url:          normalizeUrl(github_url)           || null,
-      design_url:          normalizeUrl(design_url)           || null,
-      published_work_url:  normalizeUrl(published_work_url)   || null,
+      linkedin_url:        safeLink(linkedin_url),
+      portfolio_url:       safeLink(portfolio_url),
+      github_url:          safeLink(github_url),
+      design_url:          safeLink(design_url),
+      published_work_url:  safeLink(published_work_url),
       currently_building:  currently_building.trim()   || null,
       project_links:       project_links.length > 0 ? project_links : null,
       status:              'pending',
@@ -175,7 +220,7 @@ export async function POST(request: Request) {
           sender:  { name: `${brand.styledName} Website`, email: process.env.BREVO_SENDER_EMAIL! },
           to:      [{ email: brand.emails.hello, name: brand.styledName }],
           replyTo: { email: email.trim(), name: name.trim() },
-          subject: `[${brand.styledName}] New application from ${name.trim()}${role_title ? ` — ${role_title}` : ''}`,
+          subject: `[${brand.styledName}] New application from ${singleLine(name)}${role_title ? ` — ${singleLine(role_title)}` : ''}`,
           htmlContent: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
               <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
@@ -209,7 +254,7 @@ export async function POST(request: Request) {
               <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);">
                 <a href="mailto:${h(email.trim())}?subject=Re: Your application to ${brand.styledName}" style="display: inline-block; padding: 12px 24px; background: ${C['--orange']}; color: #ffffff; text-decoration: none; font-size: 13px;">Reply to ${h(name.trim())} →</a>
               </div>
-              <p style="margin-top: 24px; font-size: 11px; color: ${C['--grey-dark']};">This application was submitted via ${brand.urls.websiteDisplay}/careers</p>
+              <p style="margin-top: 24px; font-size: 11px; color: ${C['--grey-mid']};">This application was submitted via ${brand.urls.websiteDisplay}/careers</p>
             </div>
           `,
         }),
@@ -230,7 +275,7 @@ export async function POST(request: Request) {
         body: JSON.stringify({
           sender:  { name: brand.styledName, email: process.env.BREVO_SENDER_EMAIL! },
           to:      [{ email: email.trim(), name: name.trim() }],
-          subject: `We received your application${role_title ? ` — ${role_title}` : ''} | ${brand.styledName}`,
+          subject: `We received your application${role_title ? ` — ${singleLine(role_title)}` : ''} | ${brand.styledName}`,
           htmlContent: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: ${C['--navy-deep']}; color: ${C['--off-white']};">
               <div style="border-bottom: 2px solid ${C['--orange']}; padding-bottom: 16px; margin-bottom: 24px;">
@@ -249,7 +294,7 @@ export async function POST(request: Request) {
                   In the meantime, explore what we are building at <a href="${brand.urls.website}" style="color: ${C['--orange']};">${brand.urls.websiteDisplay}</a>
                 </p>
               </div>
-              <p style="font-size: 13px; color: ${C['--grey-dark']};">${brand.styledLegalName} · ${brand.address.short}</p>
+              <p style="font-size: 13px; color: ${C['--grey-mid']};">${brand.styledLegalName} · ${brand.address.short}</p>
             </div>
           `,
         }),

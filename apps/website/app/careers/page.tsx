@@ -67,6 +67,7 @@ async function getExecutiveRoles(): Promise<Role[]> {
     .select('*')
     .eq('is_active', true)
     .gte('sort_order', 100)
+    .or(`closes_at.is.null,closes_at.gt.${new Date().toISOString()}`)
     .order('sort_order', { ascending: true })
   if (error || !data) return []
   return data

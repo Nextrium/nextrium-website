@@ -167,10 +167,10 @@ export default function EventEditor({ event }: EventEditorProps) {
         .editor-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); }
         .editor-input { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; transition: border-color 0.15s ease; }
         .editor-input:focus { border-color: var(--orange); }
-        .editor-input::placeholder { color: var(--grey-dark); }
+        .editor-input::placeholder { color: var(--grey-mid); }
         .editor-textarea { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); color: var(--off-white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; resize: vertical; min-height: 120px; line-height: 1.6; transition: border-color 0.15s ease; }
         .editor-textarea:focus { border-color: var(--orange); }
-        .editor-textarea::placeholder { color: var(--grey-dark); }
+        .editor-textarea::placeholder { color: var(--grey-mid); }
         .editor-select { background: var(--navy); border: 1px solid rgba(255,255,255,0.08); color: var(--white); font-family: var(--font-dm); font-size: 14px; padding: 10px 14px; outline: none; width: 100%; cursor: pointer; transition: border-color 0.15s ease; }
         .editor-select:focus { border-color: var(--orange); }
         .editor-panel { background: var(--navy); border: 1px solid rgba(255,255,255,0.06); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
@@ -274,7 +274,7 @@ export default function EventEditor({ event }: EventEditorProps) {
                   onChange={(e) => setSocialLinks(e.target.value)}
                   rows={4}
                 />
-                <span style={{ fontSize: '11px', color: 'var(--grey-dark)' }}>One URL per line. X, LinkedIn, YouTube, or any platform.</span>
+                <span style={{ fontSize: '11px', color: 'var(--grey-mid)' }}>One URL per line. X, LinkedIn, YouTube, or any platform.</span>
               </div>
 
               <div className="editor-field">
@@ -336,7 +336,7 @@ export default function EventEditor({ event }: EventEditorProps) {
                     onChange={(url) => { if (url) setGallery((prev) => [...prev, url]) }}
                     folder="events/gallery"
                   />
-                  <span style={{ fontSize: '11px', color: 'var(--grey-dark)' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--grey-mid)' }}>
                     Each upload adds a photo to the gallery. Upload multiple times to add more.
                   </span>
                 </div>
@@ -352,7 +352,7 @@ export default function EventEditor({ event }: EventEditorProps) {
                   value={youtubeUrl}
                   onChange={(e) => setYoutubeUrl(e.target.value)}
                 />
-                <span style={{ fontSize: '11px', color: 'var(--grey-dark)' }}>
+                <span style={{ fontSize: '11px', color: 'var(--grey-mid)' }}>
                   If set, the video will be used as the event cover instead of the image.
                 </span>
               </div>

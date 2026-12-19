@@ -158,7 +158,7 @@ export default async function DashboardPage() {
         .badge-shortlisted { background: color-mix(in srgb, var(--gold) 10%, transparent);  color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); }
         .badge-rejected    { background: color-mix(in srgb, var(--error) 10%, transparent);   color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 20%, transparent); }
         .badge-accepted    { background: color-mix(in srgb, var(--success) 10%, transparent);  color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 20%, transparent); }
-        .dash-empty { padding: 32px 24px; text-align: center; font-size: 13px; color: var(--grey-dark); }
+        .dash-empty { padding: 32px 24px; text-align: center; font-size: 13px; color: var(--grey-mid); }
         .dash-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
         .dash-quick-btn {
           font-family: var(--font-mono); font-size: 9px;
