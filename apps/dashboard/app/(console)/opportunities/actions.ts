@@ -35,7 +35,7 @@ export async function saveOpportunity(
     if (!UUID.test(existingId)) return { ok: false, error: 'Listing not found.' }
     const { data: existing } = await supabase
       .from('application_opportunities')
-      .select('id, module_key, published_at, slug')
+      .select('id, module_key, published_at, is_published, slug')
       .eq('id', existingId)
       .maybeSingle()
     if (!existing) return { ok: false, error: 'Listing not found.' }
@@ -43,6 +43,7 @@ export async function saveOpportunity(
       return { ok: false, error: 'Application type cannot be changed after creation.' }
     }
 
+    const wasPublished = existing.is_published === true
     const publishedAt = data.is_published ? (existing.published_at ?? now) : null
     const { error } = await supabase
       .from('application_opportunities')
@@ -54,11 +55,14 @@ export async function saveOpportunity(
       return { ok: false, error: 'Could not save this listing.' }
     }
 
+    const actionName = data.is_published
+      ? (wasPublished ? 'opportunity_updated' : 'opportunity_published')
+      : (wasPublished ? 'opportunity_unpublished' : 'opportunity_updated')
     await logActivity({
-      action: data.is_published ? 'opportunity_published' : 'opportunity_updated',
+      action: actionName,
       targetType: 'opportunity',
       targetId: existingId,
-      details: { moduleKey: data.module_key, title: data.title, slug: data.slug },
+      details: { moduleKey: data.module_key, title: data.title, slug: data.slug, isPublished: data.is_published },
       actorId: me.userId,
       actorEmail: me.email ?? undefined,
     })
@@ -66,6 +70,8 @@ export async function saveOpportunity(
     revalidatePath(`/opportunities/${data.module_key}`)
     revalidatePath(`/opportunities/${data.module_key}/${data.slug}`)
     revalidatePath('/apply')
+    revalidatePath(`/apply/${data.module_key}`)
+    revalidatePath(`/apply/${data.module_key}/${data.slug}`)
     return { ok: true, id: existingId, slug: data.slug, moduleKey: data.module_key }
   }
 
@@ -149,4 +155,63 @@ export async function deleteOpportunity(id: string): Promise<{ ok: true } | { ok
   revalidatePath(`/opportunities/${existing.module_key}`)
   revalidatePath('/apply')
   return { ok: true }
+}
+
+/** Toggles a single opportunity published or unpublished without changing module-wide settings. */
+export async function setOpportunityPublished(
+  id: string,
+  isPublished: boolean,
+): Promise<{ ok: true; isPublished: boolean } | { ok: false; error: string }> {
+  const me = await getVerifiedIdentity()
+  if (!me || me.role === 'none' || me.role === 'archived') {
+    return { ok: false, error: 'You do not have permission to do this.' }
+  }
+  if (!UUID.test(id) || typeof isPublished !== 'boolean') {
+    return { ok: false, error: 'Listing not found.' }
+  }
+
+  const supabase = createServiceClient() as any
+  const { data: existing } = await supabase
+    .from('application_opportunities')
+    .select('id, module_key, slug, title, is_published')
+    .eq('id', id)
+    .maybeSingle()
+  if (!existing || !isIntakeModuleKey(existing.module_key)) {
+    return { ok: false, error: 'Listing not found.' }
+  }
+
+  const moduleConfig = await loadModuleConfig(existing.module_key)
+  if (!canRoleAccessModule(me.role, moduleConfig)) {
+    return { ok: false, error: 'You do not have permission to manage this application type.' }
+  }
+
+  const now = new Date().toISOString()
+  const { error } = await supabase
+    .from('application_opportunities')
+    .update({
+      is_published: isPublished,
+      published_at: isPublished ? now : null,
+      updated_at: now,
+    })
+    .eq('id', id)
+  if (error) {
+    console.error('[opportunities] publish toggle failed:', error.message)
+    return { ok: false, error: 'Could not update publish status.' }
+  }
+
+  await logActivity({
+    action: isPublished ? 'opportunity_published' : 'opportunity_unpublished',
+    targetType: 'opportunity',
+    targetId: id,
+    details: { moduleKey: existing.module_key, title: existing.title, slug: existing.slug, isPublished },
+    actorId: me.userId,
+    actorEmail: me.email ?? undefined,
+  })
+
+  revalidatePath(`/opportunities/${existing.module_key}`)
+  revalidatePath(`/opportunities/${existing.module_key}/${existing.slug}`)
+  revalidatePath('/apply')
+  revalidatePath(`/apply/${existing.module_key}`)
+  revalidatePath(`/apply/${existing.module_key}/${existing.slug}`)
+  return { ok: true, isPublished }
 }

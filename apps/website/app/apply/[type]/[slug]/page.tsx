@@ -7,7 +7,7 @@ import BudgetConverter from '@/components/apply/BudgetConverter'
 import IntakeApplicationForm from '@/components/apply/IntakeApplicationForm'
 import { isIntakeModuleKey } from '@nextrium/applications-core/modules'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
-import { formatClosingDate, isOpportunityOpen } from '@nextrium/applications-core/opportunity'
+import { canAcceptOpportunitySubmission, formatClosingDate } from '@nextrium/applications-core/opportunity'
 import { sanitizeBrief } from '@nextrium/contributions-core/sanitize'
 import { normalizeBriefHtml } from '@nextrium/utils/markdown'
 import { getPublicOpportunity } from '@/lib/applicationsStore'
@@ -34,7 +34,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
   if (!loaded) notFound()
   const { moduleConfig, opportunity } = loaded
   const rates = await getLiveUsdRates()
-  const open = moduleConfig.accepting_submissions && isOpportunityOpen(opportunity)
+  const open = canAcceptOpportunitySubmission(moduleConfig, opportunity).allowed
   const hasBudget = opportunity.budget_json?.mode && opportunity.budget_json.mode !== 'none'
   const hasSidebar = Boolean(hasBudget || opportunity.expected_outcomes.length > 0 || open)
   const hasCover = typeof opportunity.cover_image_url === 'string' && /^https?:\/\//i.test(opportunity.cover_image_url)

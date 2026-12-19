@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/dashboard/Header'
-import CoverImageUpload from '@/components/dashboard/CoverImageUpload'
 import PublishPreviewModal from '@/components/editor/PublishPreviewModal'
 import RichTextEditor from '@/components/editor/RichTextEditor'
 import { EMPTY_BUDGET, type BudgetConfig } from '@nextrium/applications-core/budget'
@@ -12,12 +11,8 @@ import { formatClosingDate, slugifyOpportunity, type CustomQuestion, type Opport
 import { deleteOpportunity, saveOpportunity } from '../../actions'
 import BudgetEditorSection from './BudgetEditorSection'
 import CustomQuestionsEditor from './CustomQuestionsEditor'
+import OpportunityDetailsPanel, { type LinkOption } from './OpportunityDetailsPanel'
 import OpportunityPreviewSidebar from './OpportunityPreviewSidebar'
-
-interface LinkOption {
-  slug: string
-  label: string
-}
 
 interface Props {
   moduleConfig: ApplicationModuleRecord
@@ -45,14 +40,16 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
   const [capacity, setCapacity] = useState(opportunity?.capacity ? String(opportunity.capacity) : '')
   const [closesAt, setClosesAt] = useState(opportunity?.closes_at ? opportunity.closes_at.slice(0, 10) : '')
   const [linkedSlug, setLinkedSlug] = useState(opportunity?.linked_entity_slug ?? '')
+  const [isPublished, setIsPublished] = useState(opportunity?.is_published ?? false)
+  const [savedPublished, setSavedPublished] = useState<boolean | null>(opportunity ? opportunity.is_published : null)
 
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
 
-  async function handleSave(isPublished: boolean) {
-    setBusy(isPublished ? 'publish' : 'draft')
+  async function handleSave(targetPublished: boolean, labelKey: string) {
+    setBusy(labelKey)
     setError(null)
     setSuccess(null)
 
@@ -74,7 +71,7 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
         closesAt: closesAt ? new Date(`${closesAt}T23:59:59Z`).toISOString() : null,
         linkedEntityType: linkedSlug ? (moduleKey === 'events' ? 'event' : moduleKey === 'pilots' ? 'product' : null) : null,
         linkedEntitySlug: linkedSlug || null,
-        isPublished,
+        isPublished: targetPublished,
       },
       opportunity?.id ?? null,
     )
@@ -83,7 +80,13 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
       setError(res.error)
       return
     }
-    setSuccess(isPublished ? 'Published and live.' : 'Saved as draft.')
+    setIsPublished(targetPublished)
+    setSavedPublished(targetPublished)
+    setSuccess(
+      targetPublished
+        ? 'Published and live on the public site.'
+        : 'Unpublished. Hidden from public pages and blocked from API submissions.',
+    )
     if (isNew || res.slug !== opportunity?.slug) {
       router.push(`/opportunities/${moduleKey}/${res.slug}`)
     }
@@ -130,19 +133,32 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
       `}</style>
       <Header
         title={isNew ? `New ${moduleConfig.label}` : opportunity.title}
-        description={isNew ? `Publish to /apply/${moduleKey}` : opportunity.is_published ? 'Published' : 'Draft'}
+        description={isNew ? `Publish to /apply/${moduleKey}` : isPublished ? 'Published' : 'Unpublished'}
         action={
           <div className="oe-actions">
             {!isNew && <button type="button" className="dash-edit-link danger" disabled={!!busy} onClick={handleDelete}>Delete</button>}
             <button type="button" className="dash-edit-link" disabled={!!busy} onClick={() => setPreviewOpen(true)}>
               Preview
             </button>
-            <button type="button" className="dash-edit-link" disabled={!!busy} onClick={() => handleSave(false)}>
-              {busy === 'draft' ? 'Saving…' : 'Save draft'}
-            </button>
-            <button type="button" className="dash-new-btn" disabled={!!busy} onClick={() => handleSave(true)}>
-              {busy === 'publish' ? 'Publishing…' : 'Publish'}
-            </button>
+            {isNew ? (
+              <>
+                <button type="button" className="dash-edit-link" disabled={!!busy} onClick={() => handleSave(false, 'draft')}>
+                  {busy === 'draft' ? 'Saving…' : 'Save unpublished'}
+                </button>
+                <button type="button" className="dash-new-btn" disabled={!!busy} onClick={() => handleSave(true, 'publish')}>
+                  {busy === 'publish' ? 'Publishing…' : 'Publish'}
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="dash-edit-link" disabled={!!busy} onClick={() => handleSave(!isPublished, 'toggle')}>
+                  {busy === 'toggle' ? 'Updating…' : isPublished ? 'Unpublish' : 'Publish'}
+                </button>
+                <button type="button" className="dash-new-btn" disabled={!!busy} onClick={() => handleSave(isPublished, 'save')}>
+                  {busy === 'save' ? 'Saving…' : 'Save changes'}
+                </button>
+              </>
+            )}
           </div>
         }
       />
@@ -183,47 +199,28 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
           </div>
 
           <div className="oe-side">
-            <div className="editor-panel">
-              <div className="editor-panel-title">Listing details</div>
-              <div className="editor-field">
-                <label className="editor-label" htmlFor="oe-slug">URL slug</label>
-                <input
-                  id="oe-slug"
-                  className="editor-input"
-                  spellCheck={false}
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-\s]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 80))}
-                  onBlur={() => setSlug((s) => slugifyOpportunity(s))}
-                />
-                <span className="editor-hint">/apply/{moduleKey}/{slug || 'your-slug'}</span>
-              </div>
-              <div className="editor-field">
-                <label className="editor-label" htmlFor="oe-loc">Location or format</label>
-                <input id="oe-loc" className="editor-input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Remote or Lagos" />
-              </div>
-              <div className="editor-field">
-                <label className="editor-label" htmlFor="oe-time">Timeline / duration</label>
-                <input id="oe-time" className="editor-input" value={timeline} onChange={(e) => setTimeline(e.target.value)} placeholder="e.g. 6 weeks, Q1 Cohort" />
-              </div>
-              <div className="editor-field">
-                <label className="editor-label" htmlFor="oe-close">Closing date (optional)</label>
-                <input id="oe-close" className="editor-input" type="date" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
-              </div>
-              <div className="editor-field">
-                <label className="editor-label" htmlFor="oe-cap">Slot limit (optional)</label>
-                <input id="oe-cap" className="editor-input" type="number" min={1} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="No limit" />
-              </div>
-              {linkOptions.length > 0 && (
-                <div className="editor-field">
-                  <label className="editor-label" htmlFor="oe-link">Link to {moduleKey === 'events' ? 'event' : 'product'} page</label>
-                  <select id="oe-link" className="editor-select" value={linkedSlug} onChange={(e) => setLinkedSlug(e.target.value)}>
-                    <option value="">Standalone listing</option>
-                    {linkOptions.map((opt) => <option key={opt.slug} value={opt.slug}>{opt.label}</option>)}
-                  </select>
-                </div>
-              )}
-              <CoverImageUpload value={coverImageUrl} onChange={setCoverImageUrl} folder="events" />
-            </div>
+            <OpportunityDetailsPanel
+              moduleKey={moduleKey}
+              isPublished={isPublished}
+              savedPublished={savedPublished}
+              busy={!!busy}
+              slug={slug}
+              location={location}
+              timeline={timeline}
+              closesAt={closesAt}
+              capacity={capacity}
+              linkedSlug={linkedSlug}
+              coverImageUrl={coverImageUrl}
+              linkOptions={linkOptions}
+              onChangePublished={setIsPublished}
+              onChangeSlug={setSlug}
+              onChangeLocation={setLocation}
+              onChangeTimeline={setTimeline}
+              onChangeClosesAt={setClosesAt}
+              onChangeCapacity={setCapacity}
+              onChangeLinkedSlug={setLinkedSlug}
+              onChangeCoverImageUrl={setCoverImageUrl}
+            />
             {supportsBudget && <BudgetEditorSection value={budget} onChange={setBudget} />}
           </div>
         </div>
@@ -239,7 +236,7 @@ export default function OpportunityEditor({ moduleConfig, opportunity, linkOptio
         coverImageUrl={coverImageUrl || null}
         bodyHtml={description}
         meta={[
-          { label: 'Status', value: opportunity?.is_published ? 'Open' : 'Draft preview' },
+          { label: 'Status', value: isPublished ? 'Open' : 'Unpublished preview' },
           { label: 'Closes', value: closesAt ? formatClosingDate(`${closesAt}T23:59:59Z`) : 'Open until filled' },
           ...(location.trim() ? [{ label: 'Location', value: location.trim() }] : []),
           ...(timeline.trim() ? [{ label: 'Timeline', value: timeline.trim() }] : []),

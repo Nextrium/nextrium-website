@@ -3,7 +3,7 @@ import { createServiceClient } from '@nextrium/supabase/server'
 import { brand } from '@nextrium/brand'
 import { isIntakeModuleKey } from '@nextrium/applications-core/modules'
 import { formatMoney } from '@nextrium/applications-core/budget'
-import { isOpportunityOpen } from '@nextrium/applications-core/opportunity'
+import { canAcceptOpportunitySubmission } from '@nextrium/applications-core/opportunity'
 import { checkAttachmentFile, parseIntakeSubmission, type AttachmentMeta } from '@nextrium/applications-core/intake'
 import { getLiveUsdRates } from '@nextrium/applications-core/liveRates'
 import {
@@ -47,10 +47,14 @@ export async function POST(request: Request, { params }: Params) {
 
     const loaded = await getPublicOpportunity(type, oppSlug)
     if (!loaded) {
-      return NextResponse.json({ error: 'This application type or listing is not available.' }, { status: 404 })
+      return NextResponse.json(
+        { error: 'This listing is currently unavailable and is not accepting applications.' },
+        { status: 404 },
+      )
     }
     const { moduleConfig, opportunity } = loaded
-    if (!moduleConfig.is_enabled || !moduleConfig.accepting_submissions || !isOpportunityOpen(opportunity)) {
+    const availability = canAcceptOpportunitySubmission(moduleConfig, opportunity)
+    if (!availability.allowed) {
       return NextResponse.json({ error: 'This listing is no longer accepting applications.' }, { status: 410 })
     }
 
