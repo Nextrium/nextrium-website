@@ -75,6 +75,36 @@ function clean(raw: unknown, max: number): string {
   return raw.replace(/\0/g, '').trim().slice(0, max)
 }
 
+/** Counts visible non-markup characters in linear time without regex tag stripping. */
+export function countVisibleBriefChars(html: string): number {
+  let count = 0
+  let inTag = false
+  let prevSpace = true
+  for (let i = 0; i < html.length; i++) {
+    const ch = html[i]
+    if (ch === '<') {
+      inTag = true
+      continue
+    }
+    if (ch === '>') {
+      inTag = false
+      continue
+    }
+    if (inTag) continue
+    const isSpace = ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r'
+    if (isSpace) {
+      if (!prevSpace) {
+        count++
+        prevSpace = true
+      }
+    } else {
+      count++
+      prevSpace = false
+    }
+  }
+  return prevSpace && count > 0 ? count - 1 : count
+}
+
 function safeCoverUrl(raw: unknown): string | null {
   const val = clean(raw, 500)
   if (!val) return null
@@ -137,7 +167,7 @@ export function parseOpportunityInput(
   if (summary.length < 10) return { error: 'Short summary must be at least 10 characters.' }
 
   const description = clean(input.description, 30000)
-  if (description.replace(/<[^>]*>/g, '').trim().length < 10) {
+  if (countVisibleBriefChars(description) < 10) {
     return { error: 'Add a full brief before saving.' }
   }
 
