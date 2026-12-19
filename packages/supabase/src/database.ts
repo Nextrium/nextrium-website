@@ -996,6 +996,190 @@ export type Database = {
           [_ in never]: never
         }
       }
+      application_modules: {
+        Row: {
+          key: 'jobs' | 'events' | 'contracts' | 'programs' | 'partnerships' | 'pilots'
+          label: string
+          plural_label: string
+          description: string
+          sort_order: number
+          is_enabled: boolean
+          accepting_submissions: boolean
+          allowed_roles: string[]
+          statuses: Json
+          features: Json
+          updated_at: string
+        }
+        Insert: {
+          key: 'jobs' | 'events' | 'contracts' | 'programs' | 'partnerships' | 'pilots'
+          label: string
+          plural_label: string
+          description?: string
+          sort_order?: number
+          is_enabled?: boolean
+          accepting_submissions?: boolean
+          allowed_roles?: string[]
+          statuses?: Json
+          features?: Json
+          updated_at?: string
+        }
+        Update: {
+          label?: string
+          plural_label?: string
+          description?: string
+          sort_order?: number
+          is_enabled?: boolean
+          accepting_submissions?: boolean
+          allowed_roles?: string[]
+          statuses?: Json
+          features?: Json
+          updated_at?: string
+        }
+      }
+      application_opportunities: {
+        Row: {
+          id: string
+          module_key: 'events' | 'contracts' | 'programs' | 'partnerships' | 'pilots'
+          slug: string
+          title: string
+          summary: string
+          description: string
+          cover_image_url: string | null
+          location: string | null
+          timeline: string | null
+          expected_outcomes: string[]
+          budget_json: Json
+          custom_questions: Json
+          terms_points: string[]
+          capacity: number | null
+          closes_at: string | null
+          linked_entity_type: 'event' | 'product' | null
+          linked_entity_slug: string | null
+          is_published: boolean
+          published_at: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          module_key: 'events' | 'contracts' | 'programs' | 'partnerships' | 'pilots'
+          slug: string
+          title: string
+          summary: string
+          description: string
+          cover_image_url?: string | null
+          location?: string | null
+          timeline?: string | null
+          expected_outcomes?: string[]
+          budget_json?: Json
+          custom_questions?: Json
+          terms_points?: string[]
+          capacity?: number | null
+          closes_at?: string | null
+          linked_entity_type?: 'event' | 'product' | null
+          linked_entity_slug?: string | null
+          is_published?: boolean
+          published_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          title?: string
+          summary?: string
+          description?: string
+          cover_image_url?: string | null
+          location?: string | null
+          timeline?: string | null
+          expected_outcomes?: string[]
+          budget_json?: Json
+          custom_questions?: Json
+          terms_points?: string[]
+          capacity?: number | null
+          closes_at?: string | null
+          linked_entity_type?: 'event' | 'product' | null
+          linked_entity_slug?: string | null
+          is_published?: boolean
+          published_at?: string | null
+          updated_at?: string
+        }
+      }
+      intake_applications: {
+        Row: {
+          id: string
+          module_key: 'events' | 'contracts' | 'programs' | 'partnerships' | 'pilots'
+          opportunity_id: string
+          opportunity_slug: string
+          opportunity_title: string
+          applicant_name: string
+          applicant_email: string
+          phone: string | null
+          location: string | null
+          organisation: string | null
+          answers: Json
+          custom_answers: Json
+          attachments: Json
+          quote_amount: number | null
+          quote_currency: string | null
+          quote_usd_rate: number | null
+          status: string
+          internal_notes: string | null
+          first_reviewed_by: string | null
+          first_reviewed_by_email: string | null
+          first_reviewed_at: string | null
+          last_reviewed_by: string | null
+          last_reviewed_by_email: string | null
+          last_reviewed_at: string | null
+          archived: boolean
+          archived_at: string | null
+          archived_reason: string | null
+          archived_by: string | null
+          archived_by_email: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          module_key: 'events' | 'contracts' | 'programs' | 'partnerships' | 'pilots'
+          opportunity_id: string
+          opportunity_slug: string
+          opportunity_title: string
+          applicant_name: string
+          applicant_email: string
+          phone?: string | null
+          location?: string | null
+          organisation?: string | null
+          answers?: Json
+          custom_answers?: Json
+          attachments?: Json
+          quote_amount?: number | null
+          quote_currency?: string | null
+          quote_usd_rate?: number | null
+          status?: string
+          internal_notes?: string | null
+          archived?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          status?: string
+          internal_notes?: string | null
+          first_reviewed_by?: string | null
+          first_reviewed_by_email?: string | null
+          first_reviewed_at?: string | null
+          last_reviewed_by?: string | null
+          last_reviewed_by_email?: string | null
+          last_reviewed_at?: string | null
+          archived?: boolean
+          archived_at?: string | null
+          archived_reason?: string | null
+          archived_by?: string | null
+          archived_by_email?: string | null
+          updated_at?: string
+        }
+      }
       agent_screening_results: {
         Row: {
           id: string
@@ -1148,7 +1332,10 @@ export type DashboardUser        = Database['public']['Tables']['dashboard_users
 export type StaffTrack           = Database['public']['Tables']['staff_tracks']['Row']
 export type AutomationRule       = Database['public']['Tables']['automation_rules']['Row']
 export type AutomationLog        = Database['public']['Tables']['automation_log']['Row']
-export type AgentScreeningResult = Database['public']['Tables']['agent_screening_results']['Row']
+export type AgentScreeningResult   = Database['public']['Tables']['agent_screening_results']['Row']
+export type ApplicationModule      = Database['public']['Tables']['application_modules']['Row']
+export type ApplicationOpportunity = Database['public']['Tables']['application_opportunities']['Row']
+export type IntakeApplication      = Database['public']['Tables']['intake_applications']['Row']
 export type ScreeningReport      = Database['public']['Tables']['screening_reports']['Row']
 export type ContributorProfile   = Database['public']['Tables']['contributor_profiles']['Row']
 export type Task                 = Database['public']['Tables']['tasks']['Row']

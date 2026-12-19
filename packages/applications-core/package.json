@@ -7,7 +7,8 @@
     "./budget": "./src/budget.ts",
     "./opportunity": "./src/opportunity.ts",
     "./intake": "./src/intake.ts",
-    "./emails": "./src/emails.ts"
+    "./emails": "./src/emails.ts",
+    "./liveRates": "./src/liveRates.ts"
   },
   "scripts": {
     "type-check": "tsc --noEmit",
